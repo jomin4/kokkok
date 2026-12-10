@@ -268,6 +268,7 @@ kokkok은 학생이 학교와 학원에서 받은 자료를 한 폴더에 모으
 | 튜터 지시문 초안, README 설명 그림(ChatGPT 생성)과 프롬프트 | `src/tutor/prompts/`(초안은 `docs/prompts/`에서 옮김), `docs/images/0*.png`, `docs/image-prompts.md` |
 | AutoRAG Lite 실측, 사전 검증에서 겪은 함정, 동작 확인 목록 | `docs/autorag.md`, `docs/pitfalls.md`, `docs/test-checklist.md` |
 | 시험용 자료 | `samples/` |
+| 대회 당일에 사람이 볼 준비물 안내와 시간표 | `START-HERE.md` |
 | Claude Code 하네스: 에이전트 규칙, 작업 명령, 권한 설정 | `AGENTS.md`, `.claude/` |
 
 ### 대회 당일: Claude Code로 구현
@@ -295,11 +296,11 @@ kokkok은 학생이 학교와 학원에서 받은 자료를 한 폴더에 모으
 | 14:36~15:27 | T6 화면 다듬기 | 시작 단계의 자료 출처를 AutoRAG 지원 도구의 예시 연결로 바꿈<br>지식 그래프를 자료별 상자 보드, 겹쳐 보기, 확대·축소 캔버스로 바꿈 | 7 |
 | 16:19 | T7 진짜로 끝까지 | 진짜 Qwen과 AutoRAG로 두 자료 묶음을 끝까지 돌려 찾은 문제를 고침(3단계에 머묾, 규칙 검사 빈틈) | 1 |
 | 17:22~17:57 | T9 제출물 | README 채우기, 데모 영상 녹화 스크립트, GIF와 화면 사진, 시연 영상 링크 | 6 |
-| 18:24~ | 마무리 | README 다듬기(팀 소개, 영상 링크, 검증 절, 이 시간표) | 5 |
+| 18:24~ | 마무리 | README 다듬기(팀 소개, 영상 링크, 검증 절, 이 시간표), 공개 저장소 정리(라이선스, 폴더 구조) | 6 |
 
 | 작업 | 당일 커밋 (첫 준비물 커밋 제외) | 테스트 |
 |:---:|:---:|:---:|
-| T0~T9 | 33개 | 422개 통과 |
+| T0~T9 | 34개 | 422개 통과 |
 
 <br>
 
@@ -408,21 +409,32 @@ bun run dev               # http://localhost:5173
 kokkok/
 ├── src/
 │   ├── collect/    모으기: 폴더 읽기, 종류별 처리, 색인 요청
-│   ├── tutor/      배우기: 상태 흐름, 세션, 규칙 검사
+│   ├── tutor/      배우기: 상태 흐름, 세션, 규칙 검사 (prompts/에 튜터 지시문)
 │   ├── graph/      남기기: 노드, 목차, 일지
-│   ├── shared/     Qwen과 검색의 인터페이스, 처리 기록, 공통 형식
+│   ├── shared/     Qwen과 검색의 인터페이스, 처리 기록, 공통 형식, 가짜 Qwen
 │   ├── server/     세 모듈을 부르는 API (Hono)
 │   └── web/        화면 (React)
+├── scripts/
+│   ├── dev.ts           서버와 화면을 함께 띄움 (bun run dev)
+│   ├── run-flow.ts      화면 없이 모으기 → 배우기 → 남기기 (bun run flow)
+│   ├── demo/record.ts   시연 화면 녹화 (Playwright + Edge)
+│   └── tools/           Qwen·AutoRAG 연결 점검 도구
 ├── docs/
 │   ├── spec.md          기획과 구현 명세
 │   ├── architecture.md  코드 구조, 공통 인터페이스, API
-│   ├── build-plan.md    당일 작업 순서 (T0~T9)
+│   ├── contracts.md     세 모듈이 함께 쓰는 형식
 │   ├── modules/         모듈별 동작과 실제 요청·응답 예시
+│   ├── autorag.md       AutoRAG Lite 사용법과 실측
+│   ├── build-plan.md    당일 작업 순서 (T0~T9)
+│   ├── pitfalls.md, test-checklist.md  사전 검증에서 겪은 함정, 동작 확인 목록
+│   ├── wireframes.md, ui-copy.md, screens/  화면 틀, 문장, 화면 사진
 │   ├── image-prompts.md README 그림 프롬프트
-│   └── images/brand/    펜 캐릭터와 글자 로고
+│   └── images/          README 그림, GIF, 화면 사진, brand/(펜 캐릭터·글자 로고), team/
 ├── samples/        직접 만든 시험용 자료
-├── AGENTS.md       코딩 에이전트 규칙
-└── .claude/        Claude Code 작업 명령
+├── .github/        CI (push마다 bun run check)
+├── AGENTS.md       코딩 에이전트 규칙 (CLAUDE.md가 불러옴)
+├── START-HERE.md   대회 전 준비물 안내 (기록)
+└── .claude/        Claude Code 작업 명령과 권한 설정
 ```
 
 </details>
@@ -433,6 +445,6 @@ kokkok/
 
 <img src="docs/images/brand/pen-upright.png" alt="" height="72">
 
-<sub>kokkok · Build with Qwen: AutoRAG Hackathon 2026, 자유 아이디어 트랙</sub>
+<sub>kokkok · 송양빌더스 · Build with Qwen: AutoRAG Hackathon 2026, 자유 아이디어 트랙 · <a href="LICENSE">MIT 라이선스</a></sub>
 
 </div>
