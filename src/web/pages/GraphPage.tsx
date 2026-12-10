@@ -1,6 +1,6 @@
 // 지식 그래프(#/graph?node=<이름>). 자료 하나가 상자 하나인 보드로, 정리되지 않은 자료에서 공부해 정리한 개념이 자료별로 쌓입니다.
 // 보기 전용입니다: 그래프에서 학습을 시작하는 단추를 넣지 않습니다. 상자 나누기는 graph-board.ts가 합니다.
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { api, ApiError, LEVELS, type GraphResponse, type Level, type LibraryResponse, type NodeDetail } from "../api";
 import { LevelDot } from "../components/Marks";
 import { PenMascot } from "../components/PenMascot";
@@ -9,9 +9,12 @@ import {
   isLearned,
   levelCounts,
   linkedMaterials,
+  LAYOUT,
+  overlapLayout,
   type Board,
   type BoardBox,
   type BoardConcept,
+  type OverlapLayout,
 } from "../graph-board";
 import "./graph.css";
 
@@ -25,6 +28,8 @@ const LEVEL_CLASS: Record<Level, string> = {
 };
 
 type Filter = "전체" | Level;
+// 겹쳐 보기: 자료 상자를 겹쳐 놓고 함께 가진 개념을 겹친 곳에 두는 한눈 보기. 펼쳐 보기: 자료 상자를 칸반처럼 늘어놓은 화면.
+type Mode = "overlap" | "spread";
 
 // 상자 하나에 먼저 보이는 개념 수. 나머지는 "+ N개"로 접습니다.
 const SHOWN_PER_BOX = 4;
@@ -52,6 +57,9 @@ export function GraphPage({ node }: { node: string | null }) {
   const [load, setLoad] = useState<Load<{ graph: GraphResponse; library: LibraryResponse }>>({ status: "loading" });
   const [filter, setFilter] = useState<Filter>("전체");
   const [material, setMaterial] = useState<string | null>(null);
+  const [mode, setMode] = useState<Mode>("overlap");
+  // 펼쳐 보기로 열면서 보이게 할 상자
+  const [focus, setFocus] = useState<{ path: string; at: number } | null>(null);
 
   useEffect(() => {
     let alive = true;
@@ -78,6 +86,10 @@ export function GraphPage({ node }: { node: string | null }) {
     [load],
   );
   const empty = board !== null && board.boxes.length === 0 && board.outside.length === 0;
+  const layout = useMemo(() => {
+    if (!board || load.status !== "ready") return null;
+    return overlapLayout(board, new Map(load.data.graph.nodes.map((n) => [n.name, n.related])));
+  }, [board, load]);
 
   function chooseMaterial(path: string) {
     setMaterial(path);
@@ -85,12 +97,33 @@ export function GraphPage({ node }: { node: string | null }) {
     if (node !== null) window.location.hash = "#/graph";
   }
 
+  // 겹쳐 보기에서 자료 상자를 누르면 펼쳐 보기로 열고 그 상자를 보여 줍니다.
+  function openMaterial(path: string) {
+    chooseMaterial(path);
+    setMode("spread");
+    setFocus({ path, at: Date.now() });
+  }
+
   return (
     <div className="graph-page">
       <section className="graph-main">
         <header className="graph-head">
           <h1 className="graph-title">지식 그래프</h1>
-          {board && !empty && <p className="graph-hint">자료 상자를 누르면 오른쪽에 정리돼요</p>}
+          {board && !empty && (
+            <div className="graph-head-side">
+              <p className="graph-hint">
+                {mode === "overlap" ? "자료 상자를 누르면 칸반으로 열려요" : "자료 상자를 누르면 오른쪽에 정리돼요"}
+              </p>
+              <div className="graph-modes" role="group" aria-label="보기 방식">
+                <button type="button" aria-pressed={mode === "overlap"} onClick={() => setMode("overlap")}>
+                  겹쳐 보기
+                </button>
+                <button type="button" aria-pressed={mode === "spread"} onClick={() => setMode("spread")}>
+                  펼쳐 보기
+                </button>
+              </div>
+            </div>
+          )}
         </header>
         {load.status === "loading" && <p className="graph-status">그래프를 불러오고 있어요.</p>}
         {load.status === "error" && (
@@ -107,7 +140,18 @@ export function GraphPage({ node }: { node: string | null }) {
         {board && !empty && (
           <>
             <FilterBar board={board} filter={filter} onFilter={setFilter} />
-            <BoardView board={board} filter={filter} node={node} material={material} onMaterial={chooseMaterial} />
+            {mode === "overlap" && layout ? (
+              <OverlapView board={board} layout={layout} filter={filter} node={node} onOpen={openMaterial} />
+            ) : (
+              <BoardView
+                board={board}
+                filter={filter}
+                node={node}
+                material={material}
+                focus={focus}
+                onMaterial={chooseMaterial}
+              />
+            )}
           </>
         )}
       </section>
@@ -154,14 +198,22 @@ function BoardView({
   filter,
   node,
   material,
+  focus,
   onMaterial,
 }: {
   board: Board;
   filter: Filter;
   node: string | null;
   material: string | null;
+  focus: { path: string; at: number } | null;
   onMaterial: (path: string) => void;
 }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!focus || !ref.current) return;
+    const target = [...ref.current.querySelectorAll<HTMLElement>("[data-path]")].find((el) => el.dataset.path === focus.path);
+    target?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }, [focus]);
   const pass = (c: BoardConcept) => filter === "전체" || c.level === filter;
   const boxes = board.boxes.filter((b) => b.concepts.some(pass));
   const outside = board.outside.filter(pass);
@@ -171,7 +223,7 @@ function BoardView({
   }
 
   return (
-    <div className="kb">
+    <div className="kb" ref={ref}>
       {boxes.map((box) => (
         <MaterialBox
           key={box.path}
@@ -202,21 +254,204 @@ function MaterialBox({
 }) {
   const percent = box.concepts.length ? (box.learned / box.concepts.length) * 100 : 0;
   return (
-    <section className={selected ? "kb-box selected" : "kb-box"} aria-label={fileName(box.path)}>
+    <section className={selected ? "kb-box selected" : "kb-box"} aria-label={fileName(box.path)} data-path={box.path}>
       <button type="button" className="kb-box-head" onClick={onSelect} aria-pressed={selected}>
-        <span className="kb-kind">{box.kind}</span>
-        <span className="kb-box-title" title={box.path}>
-          {fileName(box.path)}
-        </span>
-        <span className="kb-progress" aria-hidden="true">
-          <span style={{ width: `${percent}%` }} />
-        </span>
-        <span className="kb-count" aria-label={`개념 ${box.concepts.length}개 가운데 ${box.learned}개 공부함`}>
-          {box.learned}/{box.concepts.length}
-        </span>
+        <BoxHeadParts box={box} percent={percent} />
       </button>
       <ConceptList concepts={concepts} node={node} />
     </section>
+  );
+}
+
+function BoxHeadParts({ box, percent }: { box: BoardBox; percent: number }) {
+  return (
+    <>
+      <span className="kb-kind">{box.kind}</span>
+      <span className="kb-box-title" title={box.path}>
+        {fileName(box.path)}
+      </span>
+      <span className="kb-progress" aria-hidden="true">
+        <span style={{ width: `${percent}%` }} />
+      </span>
+      <span className="kb-count" aria-label={`개념 ${box.concepts.length}개 가운데 ${box.learned}개 공부함`}>
+        {box.learned}/{box.concepts.length}
+      </span>
+    </>
+  );
+}
+
+// ── 겹쳐 보기 ──
+// 반투명한 자료 상자를 겹쳐 놓아, 두 자료가 함께 가진 개념이 겹친 곳에 보입니다. 이어진 개념은 선으로 잇습니다.
+// 자리는 graph-board.ts의 overlapLayout이 정하고 여기서는 그리기만 합니다.
+
+const MINIMAP_W = 168;
+
+function OverlapView({
+  board,
+  layout,
+  filter,
+  node,
+  onOpen,
+}: {
+  board: Board;
+  layout: OverlapLayout;
+  filter: Filter;
+  node: string | null;
+  onOpen: (path: string) => void;
+}) {
+  const viewport = useRef<HTMLDivElement>(null);
+  const [view, setView] = useState({ left: 0, top: 0, width: 0, height: 0 });
+  useEffect(() => {
+    const el = viewport.current;
+    if (!el) return;
+    const update = () => setView({ left: el.scrollLeft, top: el.scrollTop, width: el.clientWidth, height: el.clientHeight });
+    update();
+    el.addEventListener("scroll", update, { passive: true });
+    const observer = new ResizeObserver(update);
+    observer.observe(el);
+    return () => {
+      el.removeEventListener("scroll", update);
+      observer.disconnect();
+    };
+  }, []);
+
+  const byPath = new Map(board.boxes.map((b) => [b.path, b]));
+  const cardAt = new Map(layout.cards.map((c) => [c.name, c]));
+  const pass = (level: Level) => filter === "전체" || level === filter;
+  const center = (name: string) => {
+    const c = cardAt.get(name)!;
+    return { x: c.x + c.w / 2, y: c.y + LAYOUT.cardH / 2 };
+  };
+  // 상자가 다 보일 만큼 좁거나 짧으면 미니맵을 띄우지 않습니다.
+  const needsMap = view.width > 0 && (layout.width > view.width + 4 || layout.height > view.height + 4);
+
+  return (
+    <div className="ov-wrap">
+      <div className="ov-viewport" ref={viewport}>
+        <div className="ov-canvas" style={{ width: layout.width, height: layout.height }}>
+          <svg className="ov-lines" width={layout.width} height={layout.height} aria-hidden="true">
+            <defs>
+              <pattern id="ov-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+                <path d="M24 0H0V24" fill="none" />
+              </pattern>
+            </defs>
+            <rect width="100%" height="100%" fill="url(#ov-grid)" />
+            {layout.lines.map(({ from, to }) => {
+              const a = center(from);
+              const b = center(to);
+              const on = node === from || node === to;
+              return <line key={`${from}\n${to}`} className={on ? "ov-line on" : "ov-line"} x1={a.x} y1={a.y} x2={b.x} y2={b.y} />;
+            })}
+          </svg>
+
+          {layout.boxes.map((placed) => {
+            const box = placed.path ? byPath.get(placed.path) : undefined;
+            const style: CSSProperties = { left: placed.x, top: placed.y, width: placed.w, height: placed.h };
+            return (
+              <section
+                key={placed.path ?? "outside"}
+                className={box ? "ov-box" : "ov-box outside"}
+                style={style}
+                aria-label={box ? fileName(box.path) : "내가 정리한 개념"}
+              >
+                {box ? (
+                  <button type="button" className="kb-box-head ov-head" onClick={() => onOpen(box.path)} title="칸반으로 열기">
+                    <BoxHeadParts box={box} percent={box.concepts.length ? (box.learned / box.concepts.length) * 100 : 0} />
+                  </button>
+                ) : (
+                  <div className="kb-box-head static ov-head">
+                    <span className="kb-kind">정리</span>
+                    <span className="kb-box-title">내가 정리한 개념</span>
+                  </div>
+                )}
+                {placed.placed === 0 && placed.elsewhere > 0 && (
+                  <p className="ov-elsewhere">개념 {placed.elsewhere}개가 모두 다른 자료 상자에 함께 있어요</p>
+                )}
+              </section>
+            );
+          })}
+
+          {layout.cards.map((card) => (
+            <ConceptCard
+              key={card.name}
+              concept={card}
+              selected={card.name === node}
+              dim={!pass(card.level)}
+              style={{ left: card.x, top: card.y, width: card.w }}
+            />
+          ))}
+
+          {layout.boxes.map(
+            (placed) =>
+              placed.more && (
+                <button
+                  key={`more:${placed.path ?? "outside"}`}
+                  type="button"
+                  className="kb-more ov-more"
+                  style={{ left: placed.more.x, top: placed.more.y }}
+                  onClick={() => (placed.path ? onOpen(placed.path) : undefined)}
+                  disabled={!placed.path}
+                  aria-label={`개념 ${placed.hidden}개 더 보기`}
+                >
+                  + {placed.hidden}개
+                </button>
+              ),
+          )}
+        </div>
+      </div>
+      {needsMap && <Minimap layout={layout} view={view} onJump={(left, top) => viewport.current?.scrollTo({ left, top, behavior: "smooth" })} />}
+    </div>
+  );
+}
+
+// 보드 전체를 줄여 보이고, 지금 보이는 곳을 사각형으로 표시합니다. 누르면 그곳으로 옮깁니다.
+function Minimap({
+  layout,
+  view,
+  onJump,
+}: {
+  layout: OverlapLayout;
+  view: { left: number; top: number; width: number; height: number };
+  onJump: (left: number, top: number) => void;
+}) {
+  const scale = MINIMAP_W / layout.width;
+  const h = layout.height * scale;
+  return (
+    <svg
+      className="ov-minimap"
+      width={MINIMAP_W}
+      height={h}
+      role="img"
+      aria-label="보드 전체 미리 보기"
+      onClick={(event) => {
+        const rect = event.currentTarget.getBoundingClientRect();
+        const x = (event.clientX - rect.left) / scale - view.width / 2;
+        const y = (event.clientY - rect.top) / scale - view.height / 2;
+        onJump(Math.max(0, x), Math.max(0, y));
+      }}
+    >
+      {layout.boxes.map((b) => (
+        <rect key={b.path ?? "outside"} className="ov-mini-box" x={b.x * scale} y={b.y * scale} width={b.w * scale} height={b.h * scale} rx="2" />
+      ))}
+      {layout.cards.map((c) => (
+        <rect
+          key={c.name}
+          className={`ov-mini-card ${LEVEL_CLASS[c.level]}`}
+          x={c.x * scale}
+          y={c.y * scale}
+          width={c.w * scale}
+          height={LAYOUT.cardH * scale}
+          rx="1.5"
+        />
+      ))}
+      <rect
+        className="ov-mini-view"
+        x={view.left * scale}
+        y={view.top * scale}
+        width={Math.min(view.width, layout.width) * scale}
+        height={Math.min(view.height, layout.height) * scale}
+      />
+    </svg>
   );
 }
 
@@ -252,10 +487,26 @@ function ConceptList({ concepts, node }: { concepts: BoardConcept[]; node: strin
   );
 }
 
-function ConceptCard({ concept, selected }: { concept: BoardConcept; selected: boolean }) {
-  const cls = ["kb-card", LEVEL_CLASS[concept.level], selected ? "selected" : ""].join(" ").trim();
+function ConceptCard({
+  concept,
+  selected,
+  dim = false,
+  style,
+}: {
+  concept: BoardConcept;
+  selected: boolean;
+  // 걸러 보기에 맞지 않는 개념(겹쳐 보기에서는 자리를 지키고 흐리게만 합니다)
+  dim?: boolean;
+  // 겹쳐 보기에서 놓을 자리
+  style?: CSSProperties;
+}) {
+  const cls = ["kb-card", LEVEL_CLASS[concept.level], selected ? "selected" : "", dim ? "dim" : "", style ? "ov-card" : ""]
+    .join(" ")
+    .replace(/\s+/g, " ")
+    .trim();
   return (
     <a
+      style={style}
       className={cls}
       href={nodeHref(concept.name)}
       title={concept.name}

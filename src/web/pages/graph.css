@@ -530,3 +530,170 @@ button.kb-box-head:hover {
 .graph-field .graph-history-list p.graph-words-text {
   color: var(--ink);
 }
+
+/* ── 보기 방식 전환 ── */
+
+.graph-head-side {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+
+.graph-modes {
+  display: inline-flex;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--soft);
+}
+
+.graph-modes button {
+  min-height: 30px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--sub);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.graph-modes button[aria-pressed="true"] {
+  background: var(--card);
+  color: var(--ink);
+  outline: 1px solid var(--line);
+}
+
+/* ── 겹쳐 보기: 모눈 위에 반투명 자료 상자를 겹쳐 놓습니다 ── */
+
+.ov-wrap {
+  position: relative;
+}
+
+/* 상자가 적으면 내용만큼만, 많으면 창 높이까지 차고 스크롤합니다. */
+.ov-viewport {
+  min-height: 360px;
+  max-height: clamp(440px, calc(100vh - 210px), 820px);
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: var(--soft);
+}
+
+.ov-canvas {
+  position: relative;
+}
+
+.ov-lines {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+
+#ov-grid path {
+  stroke: var(--line);
+  stroke-width: 1;
+  opacity: 0.7;
+}
+
+/* 이어진 개념 */
+.ov-line {
+  stroke: var(--faint);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 4;
+}
+
+.ov-line.on {
+  stroke: var(--blue);
+  stroke-width: 2;
+}
+
+/* 반투명이라 겹친 곳이 한 겹 더 진하게 보입니다. */
+.ov-box {
+  position: absolute;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: color-mix(in srgb, var(--card) 62%, transparent);
+}
+
+.ov-box.outside {
+  border-style: dashed;
+}
+
+.ov-head {
+  position: absolute;
+  top: 14px;
+  left: 16px;
+  width: min(calc(100% - 32px), 300px);
+}
+
+.ov-elsewhere {
+  position: absolute;
+  top: 76px;
+  left: 20px;
+  right: 20px;
+  margin: 0;
+  font-size: 12px;
+  color: var(--sub);
+}
+
+.ov-card {
+  position: absolute;
+  z-index: 1;
+}
+
+.kb-card.dim {
+  opacity: 0.25;
+}
+
+.ov-more {
+  position: absolute;
+  z-index: 1;
+  transform: translateX(-50%);
+  background: var(--card);
+}
+
+.ov-more:disabled {
+  cursor: default;
+}
+
+.ov-minimap {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  z-index: 2;
+  padding: 8px;
+  box-sizing: content-box;
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: var(--card);
+  cursor: pointer;
+}
+
+.ov-mini-box {
+  fill: var(--soft);
+  stroke: var(--line);
+}
+
+.ov-mini-card.self {
+  fill: var(--blue);
+}
+
+.ov-mini-card.helped {
+  fill: var(--blue-line);
+  stroke: var(--blue);
+  stroke-width: 0.6;
+}
+
+.ov-mini-card.material {
+  fill: var(--card);
+  stroke: var(--faint);
+  stroke-width: 0.6;
+}
+
+.ov-mini-view {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.2;
+}
