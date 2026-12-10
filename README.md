@@ -286,11 +286,33 @@ kokkok은 학생이 학교와 학원에서 받은 자료를 한 폴더에 모으
 
 세 사람이 대회 전에 기획과 설계를 나눠 맡았고, 대회 당일 서비스 코드는 Claude Code로 구현했습니다.
 
-| 이름 | 기획·설계에서 맡은 부분 |
-|---|---|
-| **조민석** (`@jomin4`) | 모으기 (자료 수집, OCR, 개념 붙이기, AutoRAG 색인) |
-| **이승윤** (`@maxx-0213`) | 튜터 · Qwen 연동 (튜터 대화, 규칙 검사, 답 판정, 개념 맞추기) |
-| **조상혁** (`@sang-mil`) | 화면 UI (와이어프레임, 디자인, 화면 구현) |
+<div align="center">
+<table>
+<tr>
+<td align="center" width="33%" valign="top">
+<img src="docs/images/team/lee-seungyun.png" alt="이승윤" width="120"><br>
+<b>이승윤</b><br>
+<sub>maxx-0213</sub><br><br>
+<b>배우기 · 튜터</b><br>
+<sub>Qwen 연동, 튜터 대화, 규칙 검사, 답 판정, 개념 맞추기</sub>
+</td>
+<td align="center" width="33%" valign="top">
+<img src="docs/images/team/jo-minseok.png" alt="조민석" width="120"><br>
+<b>조민석</b><br>
+<sub>jomin4</sub><br><br>
+<b>모으기</b><br>
+<sub>자료 수집, OCR, 개념 붙이기, AutoRAG 색인</sub>
+</td>
+<td align="center" width="33%" valign="top">
+<img src="docs/images/team/jo-sanghyuk.png" alt="조상혁" width="120"><br>
+<b>조상혁</b><br>
+<sub>sang-mil</sub><br><br>
+<b>화면 UI</b><br>
+<sub>와이어프레임, 디자인, 화면 구현</sub>
+</td>
+</tr>
+</table>
+</div>
 
 <br>
 
