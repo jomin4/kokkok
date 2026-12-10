@@ -1,0 +1,430 @@
+/* 디자인 값(docs/modules/web.md). theme.ts의 color와 같아야 합니다.
+   면은 평평하게: 그림자, 비치는 효과, 그라데이션 없이 1px 선으로 나눕니다. */
+:root {
+  --page: #ffffff;
+  --card: #ffffff;
+  --sidebar: #f7f7f5;
+  --active: #ebeae7;
+  --soft: #f6f5f4;
+  --hover: #efeeec;
+  --board: #e9e7e2;
+  --ink: #000000;
+  --ink2: #31302e;
+  --sub: #615d59;
+  --faint: #a39e98;
+  --line: #e6e6e6;
+  --blue: #0075de;
+  --blue-dark: #005bab;
+  --blue-line: #e8f3fc;
+  --teal: #2a9d99;
+  --teal-soft: #e6f5f4;
+  --teal-line: #9fd5d2;
+  --teal-ink: #1f7a77;
+  --orange-soft: #fdf0e6;
+  --orange-ink: #b24800;
+  --orange-line: #dd5b00;
+  --r-control: 8px;
+  --r-card: 12px;
+  --r-bubble: 16px;
+  --sidebar-w: 248px;
+  --sidebar-w-collapsed: 64px;
+  --target: 44px;
+  --font: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --font-math: "Cambria Math", "Cambria", "STIX Two Math", "Latin Modern Math", serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--ink);
+  background: var(--page);
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  color: var(--blue);
+}
+
+:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ── 공통 틀 ── */
+
+.app {
+  display: flex;
+  height: 100%;
+}
+
+.sidebar {
+  width: var(--sidebar-w);
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  background: var(--sidebar);
+  border-right: 1px solid var(--line);
+  padding: 16px 10px;
+  overflow-y: auto;
+}
+
+.sidebar.collapsed {
+  width: var(--sidebar-w-collapsed);
+  align-items: center;
+}
+
+.sidebar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 6px 14px 10px;
+}
+
+.sidebar.collapsed .sidebar-head {
+  flex-direction: column;
+  gap: 10px;
+  padding: 2px 0 14px;
+}
+
+.wordmark {
+  display: block;
+  height: 24px;
+}
+
+.sidebar.collapsed .wordmark {
+  height: 14px;
+}
+
+.icon-button {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-control);
+  background: var(--card);
+  color: var(--sub);
+}
+
+.icon-button:hover {
+  background: var(--hover);
+}
+
+.nav-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: var(--target);
+  padding: 0 12px;
+  border-radius: var(--r-control);
+  color: var(--ink2);
+  text-decoration: none;
+}
+
+.nav-link:hover {
+  background: var(--active);
+}
+
+.nav-link.current {
+  background: var(--active);
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.sidebar.collapsed .nav-link {
+  justify-content: center;
+  padding: 0;
+  width: var(--target);
+}
+
+.sidebar-section {
+  margin: 22px 0 6px 10px;
+  font-size: 13px;
+  color: var(--sub);
+}
+
+.recent-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 10px;
+  border-radius: var(--r-control);
+  color: var(--ink2);
+  text-decoration: none;
+}
+
+.recent-link:hover,
+.recent-link.current {
+  background: var(--active);
+}
+
+.recent-topic {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.recent-step {
+  font-size: 12px;
+  color: var(--blue);
+}
+
+.recent-step.done {
+  color: var(--teal-ink);
+}
+
+.more-button {
+  min-height: 40px;
+  padding: 0 10px;
+  border: 0;
+  background: none;
+  color: var(--sub);
+  text-align: left;
+  border-radius: var(--r-control);
+}
+
+.more-button:hover {
+  background: var(--active);
+}
+
+.sidebar-foot {
+  margin-top: auto;
+  padding-top: 12px;
+}
+
+.settings-sub {
+  display: block;
+  font-size: 12px;
+  color: var(--sub);
+  line-height: 1.3;
+}
+
+.main {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  background: var(--page);
+}
+
+.page {
+  max-width: 960px;
+  padding: 48px 56px 64px;
+  margin: 0 auto 0 96px;
+}
+
+.page-kicker {
+  font-size: 13px;
+  color: var(--sub);
+  margin: 0 0 12px;
+}
+
+.page-title {
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1.3;
+  margin: 0 0 28px;
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  color: var(--sub);
+}
+
+/* ── 작은 표시 ── */
+
+.step-bar {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.step-bar span {
+  width: 5px;
+  height: 3px;
+  border-radius: 1px;
+  background: var(--line);
+}
+
+.step-bar span.on {
+  background: var(--blue);
+}
+
+.step-bar.done span.on {
+  background: var(--teal);
+}
+
+.level-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: none;
+}
+
+.level-dot.self {
+  background: var(--blue);
+}
+
+.level-dot.helped {
+  background: var(--blue-line);
+  border: 1.5px solid var(--blue);
+}
+
+.level-dot.material {
+  background: var(--card);
+  border: 1.5px solid var(--faint);
+}
+
+.notice-orange {
+  background: var(--orange-soft);
+  color: var(--orange-ink);
+  border: 1px solid var(--orange-line);
+  border-radius: var(--r-card);
+  padding: 12px 16px;
+}
+
+.button-primary {
+  min-height: var(--target);
+  padding: 0 20px;
+  border: 0;
+  border-radius: var(--r-control);
+  background: var(--blue);
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.button-primary:hover {
+  background: var(--blue-dark);
+}
+
+.button-primary:disabled {
+  background: var(--faint);
+  cursor: default;
+}
+
+.button-secondary {
+  min-height: var(--target);
+  padding: 0 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-control);
+  background: var(--card);
+  color: var(--ink2);
+}
+
+.button-secondary:hover {
+  background: var(--hover);
+}
+
+.pen {
+  display: block;
+  object-fit: contain;
+}
+
+@keyframes pen-tap {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(-12deg) translateY(2px);
+  }
+  50% {
+    transform: rotate(0deg);
+  }
+  75% {
+    transform: rotate(-12deg) translateY(2px);
+  }
+}
+
+.pen.tapping {
+  animation: pen-tap 0.6s ease-in-out 1;
+  transform-origin: 50% 90%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* 960px 이하: 사이드바만 위쪽 한 줄 메뉴로 줄입니다. 위아래로 쌓는 것은 640px 이하에서만(pitfalls 6장, #22). */
+@media (max-width: 960px) {
+  .app {
+    flex-direction: column;
+  }
+
+  .sidebar,
+  .sidebar.collapsed {
+    width: auto;
+    flex-direction: row;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 10px;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+    overflow: visible;
+  }
+
+  .sidebar-head,
+  .sidebar.collapsed .sidebar-head {
+    flex-direction: row;
+    padding: 0 8px 0 0;
+  }
+
+  .sidebar .collapse-toggle,
+  .sidebar .recent-area,
+  .sidebar .settings-sub {
+    display: none;
+  }
+
+  .sidebar-foot {
+    margin: 0 0 0 auto;
+    padding: 0;
+  }
+
+  .page {
+    margin: 0 auto;
+    padding: 32px 24px 48px;
+  }
+}

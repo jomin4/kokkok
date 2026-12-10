@@ -18,7 +18,7 @@
 | `docs/wireframes.md`, `docs/screens/`, `docs/ui-copy.md` | 화면 사진, 틀, 문장 |
 | `docs/prompts/` | 튜터 지시문 초안 (T1에서 `src/tutor/prompts/`로 옮김) |
 | `docs/images/` | README 설명 그림 여섯 장(ChatGPT로 미리 만듦, 이미 README에 들어 있음)과 `brand/` 펜 캐릭터·글자 로고. GIF와 화면 사진은 당일에 찍어 여기 넣음 |
-| `design/assets/` | 글자 로고, 펜 캐릭터 그림 |
+| `design/assets/` | 글자 로고, 펜 캐릭터 그림 (T3에서 `src/web/assets/`로 옮김) |
 | `samples/` | 직접 만든 시험용 자료 |
 | `README.md` | 제출용 README 틀. `[채울 곳]`을 4단계에 채움 |
 | `package.json`, `bun.lock`, `tsconfig.json`, `.env.example`, `.gitignore`, `.github/workflows/ci.yml` | 실행 환경과 CI(main에 push할 때 `bun run check`) |

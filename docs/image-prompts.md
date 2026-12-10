@@ -31,7 +31,7 @@ README 맨 위에는 펜 캐릭터(`docs/images/brand/pen-write.png`)와 글자 
 
 ## 공통 스타일 문단
 
-ChatGPT에 프롬프트를 넣을 때 **펜 캐릭터 그림을 함께 첨부합니다**: `design/assets/pen-write.png`(저장소에서는 `src/web/assets/pen-write.png`). 첨부가 없으면 캐릭터 모양이 그림마다 달라집니다.
+ChatGPT에 프롬프트를 넣을 때 **펜 캐릭터 그림을 함께 첨부합니다**: `docs/images/brand/pen-write.png`(저장소에서는 `src/web/assets/pen-write.png`). 첨부가 없으면 캐릭터 모양이 그림마다 달라집니다.
 
 스타일과 캐릭터 설명은 프롬프트마다 그대로 들어 있습니다. 하나씩 붙여 넣어도 같은 느낌이 나오게 하려는 것입니다. 캐릭터가 입체 장난감 느낌이라 그림도 납작한 벡터 대신 부드러운 입체로 맞췄습니다.
 
