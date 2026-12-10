@@ -1119,11 +1119,6 @@
   border: 4px solid var(--blue);
 }
 
-.connect-status {
-  color: var(--sub);
-  font-size: 12px;
-}
-
 .source-spinner.light {
   margin-right: 6px;
   border-color: rgba(255, 255, 255, 0.4);

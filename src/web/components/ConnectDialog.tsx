@@ -1,7 +1,7 @@
 // 시작 단계의 "예시 연결" 창. 폴더 고르기 창과 같은 모양이지만 서버를 부르지 않고, 연결도 이 화면 안에서만 된 것처럼 보입니다.
 // AutoRAG가 지원하는 연결을 시연 영상에서 보이려는 화면입니다(docs/spec.md 10장).
 import { useEffect, useRef, useState } from "react";
-import { DEMO_CONNECT_NOTE, DEMO_ONLY_NOTE, type Source } from "../start-script";
+import { DEMO_CONNECT_NOTE, type Source } from "../start-script";
 import { SourceLogo } from "./SourceLogo";
 import "../pages/settings.css";
 
@@ -84,7 +84,7 @@ export function ConnectDialog({
         </div>
 
         <div className="picker-foot">
-          <span className="picker-status connect-status">{DEMO_ONLY_NOTE}</span>
+          <span className="picker-status" />
           <button type="button" className="button-secondary" onClick={onCancel} disabled={connecting}>
             {connected ? "닫기" : "취소"}
           </button>

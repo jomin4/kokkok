@@ -35,11 +35,12 @@ export const Whiteboard = forwardRef<
             <span className="board-label">칠판</span>
             <div className="board-empty">
               <p className="board-empty-topic">{topic}</p>
-              <p className="board-empty-text">
-                {step < 3
-                  ? "자료는 3단계 '자료 읽기'에서 칠판에 올라와요. 먼저 내 생각부터 적어 봐요."
-                  : "내 자료에서 이 내용의 근거를 찾지 못했어요. 튜터가 스스로 판단한 말에는 '자료 근거 없음'이 붙어요."}
-              </p>
+              {/* 1~2단계는 주제만 보입니다. 자료를 읽는 3단계부터 근거가 없을 때만 안내를 붙입니다. */}
+              {step >= 3 && (
+                <p className="board-empty-text">
+                  내 자료에서 이 내용의 근거를 찾지 못했어요. 튜터가 스스로 판단한 말에는 '자료 근거 없음'이 붙어요.
+                </p>
+              )}
             </div>
           </div>
         )}

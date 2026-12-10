@@ -136,7 +136,6 @@ export const SOURCES: Source[] = [
 export const DEMO_BADGE = "예시 연결";
 export const DEMO_CONNECTED = "연결됨";
 export const DEMO_CONNECT_NOTE = "원본은 그대로 두고, 이 컴퓨터 안에서 색인해요.";
-export const DEMO_ONLY_NOTE = "시연용 화면이라 실제로 연결하지는 않아요.";
 
 export function connectLine(folder: string): string {
   return `"${folder}" 폴더를 연결할게요`;
