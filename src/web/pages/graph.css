@@ -1,15 +1,24 @@
 /* 지식 그래프(docs/modules/web.md "지식 그래프", docs/screens/04-graph.png).
    styles.css 맨 위의 변수만 씁니다. 면은 평평하게: 그림자와 그라데이션 없이 1px 선으로 나눕니다. */
 
+/* 캔버스가 화면 높이를 채우도록 페이지를 세로로 꽉 채웁니다. */
 .graph-page {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 340px;
-  min-height: 100%;
+  height: 100%;
+  min-height: 520px;
+}
+
+.graph-page.no-panel {
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .graph-main {
+  display: flex;
+  flex-direction: column;
   min-width: 0;
-  padding: 28px 24px 24px;
+  min-height: 0;
+  padding: 24px 24px 20px;
 }
 
 .graph-title {
@@ -80,34 +89,6 @@
   color: var(--page);
 }
 
-.kb {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  align-items: start;
-  gap: 16px;
-  padding: 16px;
-  border: 1px solid var(--line);
-  border-radius: var(--r-card);
-  background: var(--soft);
-}
-
-.kb-box {
-  min-width: 0;
-  padding: 10px 12px 14px;
-  border: 1px solid var(--line);
-  border-radius: var(--r-card);
-  background: var(--card);
-}
-
-.kb-box.selected {
-  border-color: var(--ink);
-  outline: 1px solid var(--ink);
-}
-
-.kb-box.outside {
-  border-style: dashed;
-}
-
 .kb-box-head {
   display: flex;
   align-items: center;
@@ -167,14 +148,6 @@ button.kb-box-head:hover {
   font-size: 12px;
   font-weight: 700;
   color: var(--ink2);
-}
-
-.kb-cards {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-  margin-top: 14px;
 }
 
 /* 개념 카드. 스스로 설명함은 꽉 찬 파랑, 도움받아 이해함은 옅은 파랑, 자료만 있음은 점선 테. */
@@ -348,11 +321,39 @@ button.kb-box-head:hover {
   color: var(--sub);
 }
 
-/* 오른쪽 패널 */
+/* 오른쪽 패널. 닫기 단추로 닫으면 캔버스가 넓어집니다. */
 .graph-panel {
+  position: relative;
   min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
   padding: 20px 20px 32px;
   border-left: 1px solid var(--line);
+}
+
+.graph-panel-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: var(--r-control);
+  background: none;
+  color: var(--sub);
+}
+
+/* 닫기 단추 자리를 비워 둡니다. */
+.graph-panel > .graph-status,
+.graph-panel .panel-label {
+  padding-right: 40px;
+}
+
+.graph-panel-close:hover {
+  background: var(--hover);
+  color: var(--ink);
 }
 
 .graph-badge {
@@ -474,6 +475,12 @@ button.kb-box-head:hover {
 @media (max-width: 760px) {
   .graph-page {
     grid-template-columns: 1fr;
+    height: auto;
+  }
+
+  .ov-wrap {
+    flex: none;
+    height: 64vh;
   }
 
   .graph-panel {
@@ -531,58 +538,46 @@ button.kb-box-head:hover {
   color: var(--ink);
 }
 
-/* ── 보기 방식 전환 ── */
-
-.graph-head-side {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 14px;
-}
-
-.graph-modes {
-  display: inline-flex;
-  padding: 3px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--soft);
-}
-
-.graph-modes button {
-  min-height: 30px;
-  padding: 0 14px;
-  border: 0;
-  border-radius: 999px;
-  background: none;
-  color: var(--sub);
-  font-size: 13px;
-  font-weight: 700;
-}
-
-.graph-modes button[aria-pressed="true"] {
-  background: var(--card);
-  color: var(--ink);
-  outline: 1px solid var(--line);
-}
-
 /* ── 겹쳐 보기: 모눈 위에 반투명 자료 상자를 겹쳐 놓습니다 ── */
 
 .ov-wrap {
   position: relative;
+  flex: 1;
+  min-height: 360px;
 }
 
-/* 상자가 적으면 내용만큼만, 많으면 창 높이까지 차고 스크롤합니다. */
 .ov-viewport {
-  min-height: 360px;
-  max-height: clamp(440px, calc(100vh - 210px), 820px);
-  overflow: auto;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
   border: 1px solid var(--line);
   border-radius: var(--r-card);
   background: var(--soft);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.ov-viewport:active {
+  cursor: grabbing;
+}
+
+.ov-viewport:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.ov-grid {
+  position: absolute;
+  inset: 0;
+  display: block;
 }
 
 .ov-canvas {
-  position: relative;
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
 }
 
 .ov-lines {
@@ -621,6 +616,11 @@ button.kb-box-head:hover {
   border-style: dashed;
 }
 
+.ov-box.selected {
+  border-color: var(--ink);
+  outline: 1px solid var(--ink);
+}
+
 .ov-head {
   position: absolute;
   top: 14px;
@@ -656,6 +656,69 @@ button.kb-box-head:hover {
 
 .ov-more:disabled {
   cursor: default;
+}
+
+/* 확대·축소 단추 */
+.ov-zoom {
+  position: absolute;
+  left: 14px;
+  bottom: 14px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-control);
+  background: var(--card);
+  cursor: default;
+}
+
+.ov-zoom button {
+  min-width: 34px;
+  height: 32px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--ink2);
+  font-size: 15px;
+}
+
+.ov-zoom button:hover {
+  background: var(--hover);
+}
+
+.ov-zoom .ov-zoom-value {
+  min-width: 56px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.ov-zoom .ov-zoom-fit {
+  font-size: 13px;
+  border-left: 1px solid var(--line);
+  border-radius: 0 6px 6px 0;
+}
+
+.ov-panel-open {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 2;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink2);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.ov-panel-open:hover {
+  background: var(--hover);
 }
 
 .ov-minimap {

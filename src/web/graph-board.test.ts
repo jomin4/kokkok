@@ -194,3 +194,15 @@ test("세 상자가 줄지어 같은 개념을 가져도 그 개념은 한 번�
   expect(new Set(names).size).toBe(names.length);
   expect(names.filter((n) => n === "곱의 미분법")).toHaveLength(1);
 });
+
+test("'+ N개'로 펼친 상자는 개념을 모두 보이고, 접을 수 있게 칩을 남긴다", () => {
+  const board = buildBoard([file("x.pdf", ["가", "나", "다", "라", "마"])], []);
+  const open = overlapLayout(board, new Map(), new Set(["x.pdf"]));
+  expect(open.cards).toHaveLength(5);
+  expect(open.boxes[0].expanded).toBe(true);
+  expect(open.boxes[0].hidden).toBe(2);
+  expect(open.boxes[0].more).not.toBeNull();
+  const box = open.boxes[0];
+  for (const card of open.cards) expect(card.y + LAYOUT.cardH).toBeLessThanOrEqual(box.y + box.h);
+  expect(box.more!.y + LAYOUT.moreH).toBeLessThanOrEqual(box.y + box.h);
+});

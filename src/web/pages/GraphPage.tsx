@@ -1,15 +1,25 @@
-// 지식 그래프(#/graph?node=<이름>). 자료 하나가 상자 하나인 보드로, 정리되지 않은 자료에서 공부해 정리한 개념이 자료별로 쌓입니다.
-// 보기 전용입니다: 그래프에서 학습을 시작하는 단추를 넣지 않습니다. 상자 나누기는 graph-board.ts가 합니다.
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+// 지식 그래프(#/graph?node=<이름>). 반투명한 자료 상자를 겹쳐 놓은 캔버스 하나로, 정리되지 않은 자료에서 공부해 정리한 개념이 자료별로 쌓입니다.
+// 개념을 함께 가진 자료는 상자가 겹치고 그 개념은 겹친 곳에 놓입니다. 캔버스는 끌어서 옮기고 확대·축소합니다.
+// 보기 전용입니다: 그래프에서 학습을 시작하는 단추를 넣지 않습니다. 자리는 graph-board.ts의 overlapLayout이 정합니다.
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent as ReactKeyboardEvent,
+  type MouseEvent as ReactMouseEvent,
+  type PointerEvent as ReactPointerEvent,
+} from "react";
 import { api, ApiError, LEVELS, type GraphResponse, type Level, type LibraryResponse, type NodeDetail } from "../api";
 import { LevelDot } from "../components/Marks";
 import { PenMascot } from "../components/PenMascot";
 import {
   buildBoard,
-  isLearned,
+  LAYOUT,
   levelCounts,
   linkedMaterials,
-  LAYOUT,
   overlapLayout,
   type Board,
   type BoardBox,
@@ -28,11 +38,6 @@ const LEVEL_CLASS: Record<Level, string> = {
 };
 
 type Filter = "전체" | Level;
-// 겹쳐 보기: 자료 상자를 겹쳐 놓고 함께 가진 개념을 겹친 곳에 두는 한눈 보기. 펼쳐 보기: 자료 상자를 칸반처럼 늘어놓은 화면.
-type Mode = "overlap" | "spread";
-
-// 상자 하나에 먼저 보이는 개념 수. 나머지는 "+ N개"로 접습니다.
-const SHOWN_PER_BOX = 4;
 
 function errorText(error: unknown): string {
   return error instanceof ApiError ? error.message : "처리하다가 문제가 생겼어요";
@@ -57,9 +62,9 @@ export function GraphPage({ node }: { node: string | null }) {
   const [load, setLoad] = useState<Load<{ graph: GraphResponse; library: LibraryResponse }>>({ status: "loading" });
   const [filter, setFilter] = useState<Filter>("전체");
   const [material, setMaterial] = useState<string | null>(null);
-  const [mode, setMode] = useState<Mode>("overlap");
-  // 펼쳐 보기로 열면서 보이게 할 상자
-  const [focus, setFocus] = useState<{ path: string; at: number } | null>(null);
+  // "+ N개"로 펼친 자료 상자
+  const [expanded, setExpanded] = useState<Set<string>>(new Set());
+  const [panelOpen, setPanelOpen] = useState(true);
 
   useEffect(() => {
     let alive = true;
@@ -72,9 +77,12 @@ export function GraphPage({ node }: { node: string | null }) {
     };
   }, []);
 
-  // 개념을 고르면(주소의 node) 자료 고르기는 풉니다.
+  // 개념을 고르면(주소의 node) 자료 고르기는 풀고, 닫아 둔 패널을 엽니다.
   useEffect(() => {
-    if (node !== null) setMaterial(null);
+    if (node !== null) {
+      setMaterial(null);
+      setPanelOpen(true);
+    }
   }, [node]);
 
   const board = useMemo(
@@ -88,42 +96,33 @@ export function GraphPage({ node }: { node: string | null }) {
   const empty = board !== null && board.boxes.length === 0 && board.outside.length === 0;
   const layout = useMemo(() => {
     if (!board || load.status !== "ready") return null;
-    return overlapLayout(board, new Map(load.data.graph.nodes.map((n) => [n.name, n.related])));
-  }, [board, load]);
+    return overlapLayout(board, new Map(load.data.graph.nodes.map((n) => [n.name, n.related])), expanded);
+  }, [board, load, expanded]);
 
   function chooseMaterial(path: string) {
     setMaterial(path);
+    setPanelOpen(true);
     // 개념 기록 대신 자료 정리를 보이도록 주소의 node를 지웁니다.
     if (node !== null) window.location.hash = "#/graph";
   }
 
-  // 겹쳐 보기에서 자료 상자를 누르면 펼쳐 보기로 열고 그 상자를 보여 줍니다.
-  function openMaterial(path: string) {
-    chooseMaterial(path);
-    setMode("spread");
-    setFocus({ path, at: Date.now() });
+  function toggleExpanded(path: string) {
+    setExpanded((prev) => {
+      const next = new Set(prev);
+      if (next.has(path)) next.delete(path);
+      else next.add(path);
+      return next;
+    });
   }
 
+  const showPanel = board !== null && !empty && panelOpen;
+
   return (
-    <div className="graph-page">
+    <div className={showPanel ? "graph-page" : "graph-page no-panel"}>
       <section className="graph-main">
         <header className="graph-head">
           <h1 className="graph-title">지식 그래프</h1>
-          {board && !empty && (
-            <div className="graph-head-side">
-              <p className="graph-hint">
-                {mode === "overlap" ? "자료 상자를 누르면 칸반으로 열려요" : "자료 상자를 누르면 오른쪽에 정리돼요"}
-              </p>
-              <div className="graph-modes" role="group" aria-label="보기 방식">
-                <button type="button" aria-pressed={mode === "overlap"} onClick={() => setMode("overlap")}>
-                  겹쳐 보기
-                </button>
-                <button type="button" aria-pressed={mode === "spread"} onClick={() => setMode("spread")}>
-                  펼쳐 보기
-                </button>
-              </div>
-            </div>
-          )}
+          {board && !empty && <p className="graph-hint">끌어서 옮기고 Ctrl + 휠로 확대·축소해요 · 자료 상자를 누르면 오른쪽에 정리돼요</p>}
         </header>
         {load.status === "loading" && <p className="graph-status">그래프를 불러오고 있어요.</p>}
         {load.status === "error" && (
@@ -137,26 +136,30 @@ export function GraphPage({ node }: { node: string | null }) {
             <span>아직 그래프에 개념이 없어요. 설정에서 자료를 연결하거나 학습 하나를 마치면 여기에 쌓여요.</span>
           </div>
         )}
-        {board && !empty && (
+        {board && !empty && layout && (
           <>
             <FilterBar board={board} filter={filter} onFilter={setFilter} />
-            {mode === "overlap" && layout ? (
-              <OverlapView board={board} layout={layout} filter={filter} node={node} onOpen={openMaterial} />
-            ) : (
-              <BoardView
-                board={board}
-                filter={filter}
-                node={node}
-                material={material}
-                focus={focus}
-                onMaterial={chooseMaterial}
-              />
-            )}
+            <Canvas
+              board={board}
+              layout={layout}
+              filter={filter}
+              node={node}
+              material={material}
+              onMaterial={chooseMaterial}
+              onToggle={toggleExpanded}
+              panelOpen={showPanel}
+              onOpenPanel={() => setPanelOpen(true)}
+            />
           </>
         )}
       </section>
-      {board && !empty && (
+      {showPanel && (
         <aside className="graph-panel" aria-label={node ? "고른 개념의 기록" : "고른 자료의 정리"}>
+          <button type="button" className="graph-panel-close" onClick={() => setPanelOpen(false)} aria-label="정보 패널 닫기" title="패널 닫기">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+              <path d="M6 6l12 12M18 6L6 18" />
+            </svg>
+          </button>
           {node !== null ? (
             <NodePanel node={node} levels={levels} />
           ) : material !== null && board.boxes.some((b) => b.path === material) ? (
@@ -193,76 +196,6 @@ function FilterBar({ board, filter, onFilter }: { board: Board; filter: Filter; 
   );
 }
 
-function BoardView({
-  board,
-  filter,
-  node,
-  material,
-  focus,
-  onMaterial,
-}: {
-  board: Board;
-  filter: Filter;
-  node: string | null;
-  material: string | null;
-  focus: { path: string; at: number } | null;
-  onMaterial: (path: string) => void;
-}) {
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!focus || !ref.current) return;
-    const target = [...ref.current.querySelectorAll<HTMLElement>("[data-path]")].find((el) => el.dataset.path === focus.path);
-    target?.scrollIntoView({ block: "nearest", behavior: "smooth" });
-  }, [focus]);
-  const pass = (c: BoardConcept) => filter === "전체" || c.level === filter;
-  const boxes = board.boxes.filter((b) => b.concepts.some(pass));
-  const outside = board.outside.filter(pass);
-
-  if (boxes.length === 0 && outside.length === 0) {
-    return <p className="graph-status">이 수준의 개념은 아직 없어요.</p>;
-  }
-
-  return (
-    <div className="kb" ref={ref}>
-      {boxes.map((box) => (
-        <MaterialBox
-          key={box.path}
-          box={box}
-          concepts={box.concepts.filter(pass)}
-          node={node}
-          selected={material === box.path}
-          onSelect={() => onMaterial(box.path)}
-        />
-      ))}
-      {outside.length > 0 && <OutsideBox concepts={outside} node={node} />}
-    </div>
-  );
-}
-
-function MaterialBox({
-  box,
-  concepts,
-  node,
-  selected,
-  onSelect,
-}: {
-  box: BoardBox;
-  concepts: BoardConcept[];
-  node: string | null;
-  selected: boolean;
-  onSelect: () => void;
-}) {
-  const percent = box.concepts.length ? (box.learned / box.concepts.length) * 100 : 0;
-  return (
-    <section className={selected ? "kb-box selected" : "kb-box"} aria-label={fileName(box.path)} data-path={box.path}>
-      <button type="button" className="kb-box-head" onClick={onSelect} aria-pressed={selected}>
-        <BoxHeadParts box={box} percent={percent} />
-      </button>
-      <ConceptList concepts={concepts} node={node} />
-    </section>
-  );
-}
-
 function BoxHeadParts({ box, percent }: { box: BoardBox; percent: number }) {
   return (
     <>
@@ -280,40 +213,154 @@ function BoxHeadParts({ box, percent }: { box: BoardBox; percent: number }) {
   );
 }
 
-// ── 겹쳐 보기 ──
-// 반투명한 자료 상자를 겹쳐 놓아, 두 자료가 함께 가진 개념이 겹친 곳에 보입니다. 이어진 개념은 선으로 잇습니다.
-// 자리는 graph-board.ts의 overlapLayout이 정하고 여기서는 그리기만 합니다.
+// ── 캔버스 ──
+// 모눈 위에 반투명한 자료 상자를 겹쳐 그립니다. 빈 곳을 끌면 옮기고, Ctrl(또는 ⌘) + 휠이나 아래 단추로 확대·축소합니다.
 
 const MINIMAP_W = 168;
+const MIN_ZOOM = 0.25;
+const MAX_ZOOM = 2.5;
+// 이만큼 넘게 움직이면 끌기로 보고, 손을 뗄 때 누르기를 막습니다.
+const DRAG_PX = 4;
 
-function OverlapView({
+interface View {
+  x: number;
+  y: number;
+  k: number;
+}
+
+function clampZoom(k: number): number {
+  return Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, k));
+}
+
+function Canvas({
   board,
   layout,
   filter,
   node,
-  onOpen,
+  material,
+  onMaterial,
+  onToggle,
+  panelOpen,
+  onOpenPanel,
 }: {
   board: Board;
   layout: OverlapLayout;
   filter: Filter;
   node: string | null;
-  onOpen: (path: string) => void;
+  material: string | null;
+  onMaterial: (path: string) => void;
+  onToggle: (path: string) => void;
+  panelOpen: boolean;
+  onOpenPanel: () => void;
 }) {
   const viewport = useRef<HTMLDivElement>(null);
-  const [view, setView] = useState({ left: 0, top: 0, width: 0, height: 0 });
+  const [size, setSize] = useState({ w: 0, h: 0 });
+  const [view, setView] = useState<View | null>(null);
+  const drag = useRef<{ id: number; sx: number; sy: number; x: number; y: number; moved: boolean } | null>(null);
+  // 끌기를 마친 직후 잠깐 동안의 누르기는 막습니다(끌기 뒤에 누르기가 오지 않을 때 다음 누르기를 먹지 않도록 시간으로 둡니다).
+  const suppressUntil = useRef(0);
+
+  const fit = useCallback(
+    (w: number, h: number): View => {
+      const k = clampZoom(Math.min(1, (w - 48) / layout.width, (h - 48) / layout.height));
+      return { k, x: Math.max(24, (w - layout.width * k) / 2), y: 24 };
+    },
+    [layout.width, layout.height],
+  );
+
+  // 칸 크기를 재고, 처음 한 번 보드 전체가 들어오게 맞춥니다.
   useEffect(() => {
     const el = viewport.current;
     if (!el) return;
-    const update = () => setView({ left: el.scrollLeft, top: el.scrollTop, width: el.clientWidth, height: el.clientHeight });
+    const update = () => setSize({ w: el.clientWidth, h: el.clientHeight });
     update();
-    el.addEventListener("scroll", update, { passive: true });
     const observer = new ResizeObserver(update);
     observer.observe(el);
-    return () => {
-      el.removeEventListener("scroll", update);
-      observer.disconnect();
-    };
+    return () => observer.disconnect();
   }, []);
+  useEffect(() => {
+    if (view === null && size.w > 0) setView(fit(size.w, size.h));
+  }, [size, view, fit]);
+
+  const zoomAt = useCallback((factor: number, cx: number, cy: number) => {
+    setView((v) => {
+      if (!v) return v;
+      const k = clampZoom(v.k * factor);
+      const r = k / v.k;
+      return { k, x: cx - (cx - v.x) * r, y: cy - (cy - v.y) * r };
+    });
+  }, []);
+
+  // 휠: Ctrl/⌘와 함께면 확대·축소(노트북 손가락 모으기도 이것으로 옴), 아니면 옮기기. 페이지가 스크롤되지 않게 passive를 끕니다.
+  useEffect(() => {
+    const el = viewport.current;
+    if (!el) return;
+    const onWheel = (event: WheelEvent) => {
+      event.preventDefault();
+      const rect = el.getBoundingClientRect();
+      if (event.ctrlKey || event.metaKey) {
+        zoomAt(Math.exp(-event.deltaY * 0.0025), event.clientX - rect.left, event.clientY - rect.top);
+      } else {
+        setView((v) => (v ? { ...v, x: v.x - event.deltaX, y: v.y - event.deltaY } : v));
+      }
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => el.removeEventListener("wheel", onWheel);
+  }, [zoomAt]);
+
+  function onPointerDown(event: ReactPointerEvent<HTMLDivElement>) {
+    if (event.button !== 0 || !view) return;
+    drag.current = { id: event.pointerId, sx: event.clientX, sy: event.clientY, x: view.x, y: view.y, moved: false };
+  }
+  function onPointerMove(event: ReactPointerEvent<HTMLDivElement>) {
+    const d = drag.current;
+    if (!d || d.id !== event.pointerId) return;
+    const dx = event.clientX - d.sx;
+    const dy = event.clientY - d.sy;
+    if (!d.moved && Math.hypot(dx, dy) < DRAG_PX) return;
+    if (!d.moved) {
+      d.moved = true;
+      event.currentTarget.setPointerCapture(event.pointerId);
+    }
+    setView((v) => (v ? { ...v, x: d.x + dx, y: d.y + dy } : v));
+  }
+  function onPointerUp(event: ReactPointerEvent<HTMLDivElement>) {
+    const d = drag.current;
+    if (d && d.id === event.pointerId) {
+      if (d.moved) suppressUntil.current = Date.now() + 250;
+      drag.current = null;
+    }
+  }
+  // 끌고 난 뒤 손을 뗀 곳의 카드나 상자가 눌리지 않게 합니다.
+  function onClickCapture(event: ReactMouseEvent) {
+    if (Date.now() < suppressUntil.current) {
+      event.preventDefault();
+      event.stopPropagation();
+      suppressUntil.current = 0;
+    }
+  }
+
+  function onKeyDown(event: ReactKeyboardEvent) {
+    if (event.target !== event.currentTarget) return;
+    const step = 60;
+    const moves: Record<string, [number, number]> = {
+      ArrowLeft: [step, 0],
+      ArrowRight: [-step, 0],
+      ArrowUp: [0, step],
+      ArrowDown: [0, -step],
+    };
+    if (event.key in moves) {
+      event.preventDefault();
+      const [dx, dy] = moves[event.key];
+      setView((v) => (v ? { ...v, x: v.x + dx, y: v.y + dy } : v));
+    } else if (event.key === "+" || event.key === "=") {
+      zoomAt(1.2, size.w / 2, size.h / 2);
+    } else if (event.key === "-") {
+      zoomAt(1 / 1.2, size.w / 2, size.h / 2);
+    } else if (event.key === "0") {
+      setView(fit(size.w, size.h));
+    }
+  }
 
   const byPath = new Map(board.boxes.map((b) => [b.path, b]));
   const cardAt = new Map(layout.cards.map((c) => [c.name, c]));
@@ -322,20 +369,51 @@ function OverlapView({
     const c = cardAt.get(name)!;
     return { x: c.x + c.w / 2, y: c.y + LAYOUT.cardH / 2 };
   };
-  // 상자가 다 보일 만큼 좁거나 짧으면 미니맵을 띄우지 않습니다.
-  const needsMap = view.width > 0 && (layout.width > view.width + 4 || layout.height > view.height + 4);
+  const v = view ?? { x: 0, y: 0, k: 1 };
+  const grid = 24 * v.k;
 
   return (
     <div className="ov-wrap">
-      <div className="ov-viewport" ref={viewport}>
-        <div className="ov-canvas" style={{ width: layout.width, height: layout.height }}>
+      <div
+        className="ov-viewport"
+        ref={viewport}
+        tabIndex={0}
+        role="application"
+        aria-label="지식 그래프 캔버스. 화살표로 옮기고 +, -로 확대·축소, 0으로 전체 보기"
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={onPointerUp}
+        onClickCapture={onClickCapture}
+        onKeyDown={onKeyDown}
+      >
+        {/* 모눈은 캔버스 밖에서 끝없이 이어지도록 칸 전체에 그리고, 옮기기·확대에 맞춰 무늬만 움직입니다. */}
+        <svg className="ov-grid" width="100%" height="100%" aria-hidden="true">
+          <defs>
+            <pattern
+              id="ov-grid"
+              width={grid}
+              height={grid}
+              patternUnits="userSpaceOnUse"
+              x={((v.x % grid) + grid) % grid}
+              y={((v.y % grid) + grid) % grid}
+            >
+              <path d={`M${grid} 0H0V${grid}`} fill="none" />
+            </pattern>
+          </defs>
+          <rect width="100%" height="100%" fill="url(#ov-grid)" />
+        </svg>
+
+        <div
+          className="ov-canvas"
+          style={{
+            width: layout.width,
+            height: layout.height,
+            transform: `translate(${v.x}px, ${v.y}px) scale(${v.k})`,
+            visibility: view ? "visible" : "hidden",
+          }}
+        >
           <svg className="ov-lines" width={layout.width} height={layout.height} aria-hidden="true">
-            <defs>
-              <pattern id="ov-grid" width="24" height="24" patternUnits="userSpaceOnUse">
-                <path d="M24 0H0V24" fill="none" />
-              </pattern>
-            </defs>
-            <rect width="100%" height="100%" fill="url(#ov-grid)" />
             {layout.lines.map(({ from, to }) => {
               const a = center(from);
               const b = center(to);
@@ -347,15 +425,16 @@ function OverlapView({
           {layout.boxes.map((placed) => {
             const box = placed.path ? byPath.get(placed.path) : undefined;
             const style: CSSProperties = { left: placed.x, top: placed.y, width: placed.w, height: placed.h };
+            const selected = !!box && box.path === material;
             return (
               <section
                 key={placed.path ?? "outside"}
-                className={box ? "ov-box" : "ov-box outside"}
+                className={["ov-box", box ? "" : "outside", selected ? "selected" : ""].join(" ").trim()}
                 style={style}
                 aria-label={box ? fileName(box.path) : "내가 정리한 개념"}
               >
                 {box ? (
-                  <button type="button" className="kb-box-head ov-head" onClick={() => onOpen(box.path)} title="칸반으로 열기">
+                  <button type="button" className="kb-box-head ov-head" onClick={() => onMaterial(box.path)} aria-pressed={selected}>
                     <BoxHeadParts box={box} percent={box.concepts.length ? (box.learned / box.concepts.length) * 100 : 0} />
                   </button>
                 ) : (
@@ -383,39 +462,79 @@ function OverlapView({
 
           {layout.boxes.map(
             (placed) =>
-              placed.more && (
+              placed.more &&
+              placed.path && (
                 <button
-                  key={`more:${placed.path ?? "outside"}`}
+                  key={`more:${placed.path}`}
                   type="button"
                   className="kb-more ov-more"
                   style={{ left: placed.more.x, top: placed.more.y }}
-                  onClick={() => (placed.path ? onOpen(placed.path) : undefined)}
-                  disabled={!placed.path}
-                  aria-label={`개념 ${placed.hidden}개 더 보기`}
+                  onClick={() => onToggle(placed.path!)}
+                  aria-expanded={placed.expanded}
                 >
-                  + {placed.hidden}개
+                  {placed.expanded ? "접기" : `+ ${placed.hidden}개`}
                 </button>
               ),
           )}
         </div>
+
+        <div className="ov-zoom" onPointerDown={(event) => event.stopPropagation()}>
+          <button type="button" onClick={() => zoomAt(1 / 1.2, size.w / 2, size.h / 2)} aria-label="축소" title="축소">
+            −
+          </button>
+          <button type="button" className="ov-zoom-value" onClick={() => setView((cur) => (cur ? { ...cur, k: 1 } : cur))} title="100%로">
+            {Math.round(v.k * 100)}%
+          </button>
+          <button type="button" onClick={() => zoomAt(1.2, size.w / 2, size.h / 2)} aria-label="확대" title="확대">
+            +
+          </button>
+          <button type="button" className="ov-zoom-fit" onClick={() => setView(fit(size.w, size.h))} title="전체 보기">
+            전체 보기
+          </button>
+        </div>
+
+        {!panelOpen && (
+          <button type="button" className="ov-panel-open" onClick={onOpenPanel} onPointerDown={(event) => event.stopPropagation()}>
+            정보 패널 열기
+          </button>
+        )}
+
+        {view && size.w > 0 && (
+          <Minimap
+            layout={layout}
+            view={view}
+            size={size}
+            onCenter={(cx, cy) => setView((cur) => (cur ? { ...cur, x: size.w / 2 - cx * cur.k, y: size.h / 2 - cy * cur.k } : cur))}
+          />
+        )}
       </div>
-      {needsMap && <Minimap layout={layout} view={view} onJump={(left, top) => viewport.current?.scrollTo({ left, top, behavior: "smooth" })} />}
     </div>
   );
 }
 
-// 보드 전체를 줄여 보이고, 지금 보이는 곳을 사각형으로 표시합니다. 누르면 그곳으로 옮깁니다.
+// 보드 전체를 줄여 보이고, 지금 보이는 곳을 사각형으로 표시합니다. 누르면 그곳을 가운데로 옮깁니다.
 function Minimap({
   layout,
   view,
-  onJump,
+  size,
+  onCenter,
 }: {
   layout: OverlapLayout;
-  view: { left: number; top: number; width: number; height: number };
-  onJump: (left: number, top: number) => void;
+  view: View;
+  size: { w: number; h: number };
+  onCenter: (x: number, y: number) => void;
 }) {
   const scale = MINIMAP_W / layout.width;
   const h = layout.height * scale;
+  // 지금 보이는 곳(캔버스 좌표). 미니맵 밖으로 나가는 부분은 잘라 그립니다.
+  const vx = -view.x / view.k;
+  const vy = -view.y / view.k;
+  const vw = size.w / view.k;
+  const vh = size.h / view.k;
+  const x0 = Math.max(0, vx);
+  const y0 = Math.max(0, vy);
+  const x1 = Math.min(layout.width, vx + vw);
+  const y1 = Math.min(layout.height, vy + vh);
   return (
     <svg
       className="ov-minimap"
@@ -423,11 +542,10 @@ function Minimap({
       height={h}
       role="img"
       aria-label="보드 전체 미리 보기"
-      onClick={(event) => {
+      onPointerDown={(event) => {
+        event.stopPropagation();
         const rect = event.currentTarget.getBoundingClientRect();
-        const x = (event.clientX - rect.left) / scale - view.width / 2;
-        const y = (event.clientY - rect.top) / scale - view.height / 2;
-        onJump(Math.max(0, x), Math.max(0, y));
+        onCenter((event.clientX - rect.left - 8) / scale, (event.clientY - rect.top - 8) / scale);
       }}
     >
       {layout.boxes.map((b) => (
@@ -444,46 +562,10 @@ function Minimap({
           rx="1.5"
         />
       ))}
-      <rect
-        className="ov-mini-view"
-        x={view.left * scale}
-        y={view.top * scale}
-        width={Math.min(view.width, layout.width) * scale}
-        height={Math.min(view.height, layout.height) * scale}
-      />
-    </svg>
-  );
-}
-
-// 어느 자료에도 붙지 않은 개념. 자료 밖에서 공부해 학생이 정리한 것입니다.
-function OutsideBox({ concepts, node }: { concepts: BoardConcept[]; node: string | null }) {
-  return (
-    <section className="kb-box outside" aria-label="내가 정리한 개념">
-      <div className="kb-box-head static">
-        <span className="kb-kind">정리</span>
-        <span className="kb-box-title">내가 정리한 개념</span>
-        <span className="kb-count">{concepts.filter((c) => isLearned(c.level)).length}개</span>
-      </div>
-      <ConceptList concepts={concepts} node={node} />
-    </section>
-  );
-}
-
-function ConceptList({ concepts, node }: { concepts: BoardConcept[]; node: string | null }) {
-  const [open, setOpen] = useState(false);
-  const hidden = concepts.length - SHOWN_PER_BOX;
-  const shown = open || hidden <= 0 ? concepts : concepts.slice(0, SHOWN_PER_BOX);
-  return (
-    <div className="kb-cards">
-      {shown.map((c) => (
-        <ConceptCard key={c.name} concept={c} selected={c.name === node} />
-      ))}
-      {hidden > 0 && (
-        <button type="button" className="kb-more" aria-expanded={open} onClick={() => setOpen(!open)}>
-          {open ? "접기" : `+ ${hidden}개`}
-        </button>
+      {x1 > x0 && y1 > y0 && (
+        <rect className="ov-mini-view" x={x0 * scale} y={y0 * scale} width={(x1 - x0) * scale} height={(y1 - y0) * scale} />
       )}
-    </div>
+    </svg>
   );
 }
 
@@ -508,6 +590,8 @@ function ConceptCard({
     <a
       style={style}
       className={cls}
+      // 캔버스를 끌 때 링크가 끌려가지 않게 합니다.
+      draggable={false}
       href={nodeHref(concept.name)}
       title={concept.name}
       aria-label={`${concept.name}, ${concept.level}${concept.materials > 1 ? `, 자료 ${concept.materials}개에 나옴` : ""}`}

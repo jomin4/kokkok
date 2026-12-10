@@ -140,8 +140,9 @@ export interface PlacedBox {
   y: number;
   w: number;
   h: number;
-  // 접혀서 이 상자에 보이지 않는 개념 수와 "+ N개" 칩 위치
+  // 한 곳에 셋을 넘어 접히는 개념 수(펼친 상자는 보이지만 "접기" 칩을 위해 셉니다)와 칩 위치
   hidden: number;
+  expanded: boolean;
   more: { x: number; y: number } | null;
   // 이 상자의 개념인데 다른 상자에 놓인 수(이 상자에 카드가 하나도 없을 때 안내에 씁니다)
   elsewhere: number;
@@ -192,7 +193,7 @@ interface Zone {
 }
 
 function zoneOf(cards: BoardConcept[], min: number): Zone {
-  const widest = Math.max(0, ...cards.slice(0, LAYOUT.perZone).map((c) => cardWidth(c.name)));
+  const widest = Math.max(0, ...cards.map((c) => cardWidth(c.name)));
   return { cards, width: Math.max(min, widest + LAYOUT.zonePad * 2) };
 }
 
@@ -242,7 +243,12 @@ interface Slot {
   concepts: BoardConcept[];
 }
 
-export function overlapLayout(board: Board, related: Map<string, string[]> = new Map()): OverlapLayout {
+export function overlapLayout(
+  board: Board,
+  related: Map<string, string[]> = new Map(),
+  // 학생이 "+ N개"로 펼친 자료 상자의 path. 펼친 상자의 칸(겹친 곳 포함)은 개념을 모두 보입니다.
+  expanded: Set<string> = new Set(),
+): OverlapLayout {
   const L = LAYOUT;
   const slots: Slot[] = chainOrder(board.boxes).map((box) => ({ box, concepts: box.concepts }));
   if (board.outside.length > 0) slots.push({ box: null, concepts: board.outside });
@@ -292,8 +298,9 @@ export function overlapLayout(board: Board, related: Map<string, string[]> = new
     });
     const tops = row.map((_, i) => rowTop + (i % 2 === 1 ? L.stagger : 0));
 
-    const stack = (zone: Zone, zoneX: number, top: number, owners: (string | null)[]) => {
-      const shown = zone.cards.slice(0, L.perZone);
+    const isOpen = (slot: Slot) => !!slot.box && expanded.has(slot.box.path);
+    const stack = (zone: Zone, zoneX: number, top: number, owners: (string | null)[], open: boolean) => {
+      const shown = open ? zone.cards : zone.cards.slice(0, L.perZone);
       shown.forEach((c, k) => {
         const w = Math.min(cardWidth(c.name), zone.width - L.zonePad * 2);
         cards.push({
@@ -307,7 +314,7 @@ export function overlapLayout(board: Board, related: Map<string, string[]> = new
         });
       });
       const bottom = top + shown.length * (L.cardH + L.cardGap) - (shown.length ? L.cardGap : 0);
-      return { bottom, hidden: zone.cards.length - shown.length };
+      return { bottom, hidden: Math.max(0, zone.cards.length - L.perZone) };
     };
 
     // 겹친 곳: 두 상자 머리 아래에서 시작
@@ -315,7 +322,7 @@ export function overlapLayout(board: Board, related: Map<string, string[]> = new
       if (!zone) return null;
       const zoneX = xs[i + 1];
       const top = Math.max(tops[i], tops[i + 1]) + L.head;
-      return stack(zone, zoneX, top, [row[i].box?.path ?? null, row[i + 1].box?.path ?? null]);
+      return stack(zone, zoneX, top, [row[i].box?.path ?? null, row[i + 1].box?.path ?? null], isOpen(row[i]) || isOpen(row[i + 1]));
     });
 
     let rowBottom = rowTop;
@@ -323,7 +330,7 @@ export function overlapLayout(board: Board, related: Map<string, string[]> = new
       const leftW = overlapZones[i - 1]?.width ?? 0;
       const ownX = xs[i] + leftW;
       const top = tops[i];
-      const ownResult = stack(ownZones[i], ownX, top + L.head, [slot.box?.path ?? null]);
+      const ownResult = stack(ownZones[i], ownX, top + L.head, [slot.box?.path ?? null], isOpen(slot));
       // 겹친 곳에서 넘친 개념은 왼쪽 상자의 "+ N개"로 셉니다.
       const hidden = ownResult.hidden + (overlapResults[i]?.hidden ?? 0);
       let bottom = Math.max(
@@ -347,6 +354,7 @@ export function overlapLayout(board: Board, related: Map<string, string[]> = new
         w,
         h,
         hidden,
+        expanded: isOpen(slot),
         more,
         elsewhere: slot.concepts.length - inside,
         placed: inside,
