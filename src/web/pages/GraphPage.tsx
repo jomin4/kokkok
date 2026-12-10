@@ -122,7 +122,6 @@ export function GraphPage({ node }: { node: string | null }) {
       <section className="graph-main">
         <header className="graph-head">
           <h1 className="graph-title">지식 그래프</h1>
-          {board && !empty && <p className="graph-hint">끌어서 옮기고 Ctrl + 휠로 확대·축소해요 · 자료 상자를 누르면 오른쪽에 정리돼요</p>}
         </header>
         {load.status === "loading" && <p className="graph-status">그래프를 불러오고 있어요.</p>}
         {load.status === "error" && (

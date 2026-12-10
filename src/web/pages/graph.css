@@ -52,12 +52,6 @@
   margin-bottom: 14px;
 }
 
-.graph-hint {
-  margin: 0;
-  font-size: 13px;
-  color: var(--sub);
-}
-
 .graph-filters {
   display: flex;
   flex-wrap: wrap;
