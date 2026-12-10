@@ -1,0 +1,865 @@
+/* 새 학습과 학습 세션 화면. 색은 styles.css 맨 위의 변수만 씁니다.
+   면은 평평하게: 그림자와 그라데이션 없이 1px 선으로 나눕니다. */
+
+/* ── 공통 ── */
+
+a.as-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+
+a.button-primary.as-link {
+  color: #ffffff;
+}
+
+/* ── 새 학습 ── */
+
+.home-start {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 64px;
+  padding: 9px 9px 9px 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: var(--card);
+}
+
+.home-start:focus-within {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 1px var(--blue);
+}
+
+.home-start input {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--target);
+  border: 0;
+  outline: none;
+  background: transparent;
+  font-size: 17px;
+}
+
+.home-start input::placeholder {
+  color: var(--faint);
+}
+
+.home-start-button {
+  flex: none;
+  border-radius: 999px;
+}
+
+.home-meta {
+  margin: 12px 0 0;
+  font-size: 13px;
+  color: var(--sub);
+}
+
+.home-error {
+  margin: 12px 0 0;
+  font-size: 14px;
+  color: var(--orange-ink);
+}
+
+.home-notice {
+  margin-top: 16px;
+  font-size: 14px;
+}
+
+.home-notice a {
+  color: var(--orange-ink);
+  font-weight: 700;
+}
+
+.home-section {
+  margin-top: 44px;
+}
+
+.home-section-title {
+  margin: 0 0 12px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink2);
+}
+
+.concept-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.concept-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-control);
+  background: var(--card);
+  color: var(--ink2);
+  font-size: 14px;
+}
+
+.concept-chip:hover {
+  background: var(--hover);
+}
+
+.unfinished-list {
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  overflow: hidden;
+}
+
+.unfinished-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 0 18px;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.unfinished-row + .unfinished-row {
+  border-top: 1px solid var(--line);
+}
+
+.unfinished-row:hover {
+  background: var(--hover);
+}
+
+.unfinished-topic {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+}
+
+.unfinished-step {
+  font-size: 13px;
+  color: var(--sub);
+}
+
+.unfinished-chevron {
+  display: inline-flex;
+  color: var(--faint);
+}
+
+.five-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.five-steps li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.five-steps-number {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--blue);
+}
+
+.five-steps-name {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.five-steps-text {
+  font-size: 13px;
+  color: var(--sub);
+  line-height: 1.6;
+}
+
+/* ── 학습 세션: 틀 ── */
+
+.session-page {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  height: 100%;
+  min-height: 0;
+  padding: 18px 24px 16px;
+}
+
+.session-status {
+  max-width: 560px;
+  margin: 40px 0 0;
+  color: var(--sub);
+}
+
+.session-status-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.session-head {
+  flex: none;
+}
+
+.session-title-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.session-title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.recorded-chip {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--blue-line);
+  color: var(--blue);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* 다섯 단계 표시. 누를 수 없습니다(단계는 서버만 바꿈). */
+.step-track {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step-track li {
+  position: relative;
+  padding-top: 11px;
+  font-size: 12px;
+  color: var(--sub);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.step-track li::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--line);
+}
+
+/* 마친 단계는 옅은 파랑 선(파랑을 옅게) */
+.step-track li.done::before {
+  background: var(--blue);
+  opacity: 0.4;
+}
+
+.step-track li.current {
+  color: var(--blue);
+  font-weight: 700;
+}
+
+.step-track li.current::before {
+  background: var(--blue);
+}
+
+/* 넓은 창에서는 칠판과 대화를 나란히 두고 각자 안쪽만 스크롤합니다. */
+.session-body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(340px, 36%, 520px);
+  gap: 20px;
+}
+
+/* ── 칠판 ── */
+
+.board-wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+}
+
+.board {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--card);
+  border: 10px solid var(--board);
+  border-radius: 14px;
+}
+
+.board-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 14px 20px 40px;
+}
+
+.board-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.board-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.board-tab {
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--sub);
+  font-size: 13px;
+}
+
+.board-tab:hover {
+  background: var(--hover);
+}
+
+.board-tab.current {
+  border-color: var(--teal-line);
+  background: var(--teal-soft);
+  color: var(--teal-ink);
+  font-weight: 700;
+}
+
+.board-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink2);
+}
+
+.board-pointed {
+  font-size: 12px;
+  color: var(--blue);
+}
+
+.path-chip {
+  display: inline-block;
+  margin: 0 0 12px 8px;
+  padding: 3px 10px;
+  border-radius: var(--r-control);
+  background: var(--soft);
+  color: var(--sub);
+  font-size: 12px;
+}
+
+.board-foot {
+  margin: 18px 0 0 8px;
+  font-size: 12px;
+  color: var(--sub);
+}
+
+.board-empty-wrap {
+  display: flex;
+  flex-direction: column;
+}
+
+.board-empty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 40px 24px;
+  text-align: center;
+}
+
+.board-empty-topic {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.board-empty-text {
+  max-width: 36ch;
+  margin: 0;
+  font-size: 14px;
+  color: var(--sub);
+}
+
+/* 마커 받침대와 그 위에 선 펜 캐릭터 */
+.board-tray {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 22px;
+  margin: 0 16px;
+  padding: 0 18px;
+  border-radius: 0 0 10px 10px;
+  background: var(--board);
+}
+
+.marker {
+  width: 48px;
+  height: 7px;
+  border-radius: 999px;
+}
+
+.marker-blue {
+  background: var(--blue);
+}
+
+.marker-teal {
+  background: var(--teal);
+}
+
+.marker-orange {
+  background: var(--orange-line);
+}
+
+.tray-pen {
+  position: absolute;
+  right: 28px;
+  bottom: 2px;
+  pointer-events: none;
+}
+
+/* ── 자료 글 ── */
+
+.read-text {
+  max-width: 68ch;
+  padding: 0 8px;
+  font-size: 16px;
+  line-height: 1.8;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.read-heading {
+  margin: 4px 0 10px;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.read-para {
+  margin: 0 0 12px;
+}
+
+.read-line {
+  display: block;
+}
+
+.read-math {
+  display: flex;
+  flex-direction: column;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 0 14px;
+  padding: 8px 16px;
+  border-radius: var(--r-control);
+  background: var(--soft);
+  font-family: var(--font-math);
+  font-size: 21px;
+  line-height: 1.6;
+}
+
+.math-inline {
+  font-family: var(--font-math);
+}
+
+/* ── 대화 ── */
+
+.chat {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+}
+
+.chat-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 4px 4px 12px 0;
+}
+
+.conversation {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.turn {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.turn-student {
+  justify-content: flex-end;
+}
+
+.bubble {
+  max-width: 88%;
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: var(--r-bubble);
+  font-size: 15px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+/* 학생 글은 다듬지 않고 줄바꿈까지 그대로 보입니다. */
+.bubble-student {
+  background: var(--blue-line);
+  color: var(--ink);
+  white-space: pre-wrap;
+}
+
+.bubble-tutor {
+  background: var(--soft);
+}
+
+.bubble-thinking {
+  color: var(--sub);
+}
+
+.tutor-face {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--card);
+}
+
+.bubble-head {
+  margin: 0 0 6px;
+  font-size: 12px;
+  color: var(--sub);
+}
+
+.bubble-say {
+  margin: 0 0 8px;
+  white-space: pre-wrap;
+}
+
+.bubble-question {
+  margin: 0;
+  color: var(--blue);
+  white-space: pre-wrap;
+}
+
+.evidence-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+/* 보이는 크기는 작게, 누르는 범위는 위아래로 넓힙니다. */
+.evidence-chip {
+  position: relative;
+  min-height: 28px;
+  padding: 0 12px;
+  border: 1px solid var(--teal-line);
+  border-radius: 999px;
+  background: var(--teal-soft);
+  color: var(--teal-ink);
+  font-size: 12px;
+}
+
+.evidence-chip::after {
+  content: "";
+  position: absolute;
+  inset: -8px 0;
+}
+
+.evidence-chip:hover {
+  border-color: var(--teal);
+}
+
+.ungrounded-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 10px 0 0;
+  padding: 3px 12px;
+  border: 1px solid var(--orange-line);
+  border-radius: 999px;
+  background: var(--orange-soft);
+  color: var(--orange-ink);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.material-card {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: calc(100% - 44px);
+  margin-left: 44px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--teal);
+  border-radius: var(--r-card);
+  background: var(--card);
+  text-align: left;
+}
+
+.material-card:hover {
+  background: var(--hover);
+}
+
+.material-card.shown {
+  border-color: var(--teal-line);
+  border-left-color: var(--teal);
+}
+
+.material-card-path {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--teal-ink);
+}
+
+.material-card-line {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  color: var(--ink2);
+}
+
+.material-card-foot {
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--teal-ink);
+}
+
+/* ── 아래: 빠른 답, 입력 칸, 마친 학습 ── */
+
+.chat-bottom {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 10px;
+  background: var(--page);
+}
+
+.send-error {
+  margin: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--orange-line);
+  border-radius: var(--r-control);
+  background: var(--orange-soft);
+  color: var(--orange-ink);
+  font-size: 13px;
+}
+
+.quick-replies {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.quick-reply {
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink2);
+  font-size: 14px;
+}
+
+.quick-reply:hover {
+  background: var(--hover);
+}
+
+.quick-reply:disabled {
+  color: var(--faint);
+  cursor: default;
+}
+
+.composer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 10px 8px 14px;
+  border: 1px solid var(--blue);
+  border-radius: var(--r-card);
+  background: var(--card);
+}
+
+.composer:focus-within {
+  box-shadow: 0 0 0 1px var(--blue);
+}
+
+.composer-field {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.composer textarea {
+  width: 100%;
+  min-height: 48px;
+  max-height: 160px;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  resize: none;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.composer textarea::placeholder {
+  color: var(--faint);
+}
+
+.composer-hint {
+  font-size: 12px;
+  color: var(--sub);
+}
+
+.send-button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--target);
+  height: var(--target);
+  border: 0;
+  border-radius: 50%;
+  background: var(--blue);
+  color: #ffffff;
+}
+
+.send-button:hover {
+  background: var(--blue-dark);
+}
+
+.send-button:disabled {
+  background: var(--faint);
+  cursor: default;
+}
+
+.finish-panel {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: var(--card);
+}
+
+.finish-panel.unrecorded {
+  border-color: var(--orange-line);
+  background: var(--orange-soft);
+}
+
+.finish-text {
+  flex: 1;
+  min-width: 160px;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.finish-panel.unrecorded .finish-text {
+  color: var(--orange-ink);
+}
+
+.finish-actions {
+  display: flex;
+  gap: 8px;
+}
+
+/* 960px 이하에서도 칠판과 대화를 나란히 둡니다. 대화 칸만 조금 좁힙니다(pitfalls 6장, #22). */
+@media (max-width: 960px) {
+  .session-page {
+    padding: 14px 16px 12px;
+  }
+
+  .session-body {
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 42%);
+    gap: 14px;
+  }
+
+  .step-track li {
+    font-size: 11px;
+  }
+}
+
+/* 휴대폰 폭(640px 이하)에서만 칠판을 위(56vh까지), 대화를 아래로 쌓고 화면 전체가 스크롤됩니다. */
+@media (max-width: 640px) {
+  .session-page {
+    height: auto;
+  }
+
+  .session-body {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .board-wrap {
+    max-height: 56vh;
+  }
+
+  .board {
+    min-height: 220px;
+  }
+
+  .chat-scroll {
+    overflow: visible;
+  }
+
+  .chat-bottom {
+    position: sticky;
+    bottom: 0;
+    padding-bottom: 8px;
+  }
+
+  .tray-pen img {
+    width: 64px;
+    height: 64px;
+  }
+
+  .home-start {
+    flex-wrap: wrap;
+    padding: 9px;
+  }
+
+  .home-start input {
+    padding-left: 8px;
+  }
+}
