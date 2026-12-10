@@ -13,9 +13,11 @@
 
 ![Qwen](https://img.shields.io/badge/Qwen-API-615CED) ![AutoRAG](https://img.shields.io/badge/AutoRAG-Lite-2A9D99) ![TypeScript](https://img.shields.io/badge/TypeScript-Bun%20%2B%20React-3178C6) ![tests](https://img.shields.io/badge/tests-422%20passed-1F7A77)
 
+<a href="https://youtu.be/mGEmbtFLqNw"><img src="docs/images/demo-video.jpg" alt="kokkok 시연 영상 보기 (YouTube, 2분 13초)" width="900"></a>
+
 <img src="docs/images/learn-flow.gif" alt="학습 세션 시연: 공부할 내용을 적으면 튜터가 질문하고, 가운데 칠판에 근거 자료가 뜨고, 마치면 지식 그래프에 기록된다" width="900">
 
-**[채울 곳] 시연 영상 (YouTube)** · [시작하기](#더-보기) · [시스템 구조](#5-시스템-구조)
+**[시연 영상 (YouTube)](https://youtu.be/mGEmbtFLqNw)** · [시작하기](#더-보기) · [시스템 구조](#5-시스템-구조)
 
 </div>
 
@@ -276,7 +278,7 @@ kokkok은 학생이 학교와 학원에서 받은 자료를 한 폴더에 모으
 
 | 작업 | 당일 커밋 | 테스트 | 개발 시간 |
 |:---:|:---:|:---:|:---:|
-| T0~T8 끝, T9 진행 중 | 27개 | 422개 통과 | 12월 10일, 첫 코드 커밋 12:42 |
+| T0~T9 끝 | 28개 | 422개 통과 | 12월 10일, 첫 코드 커밋 12:42 |
 
 <br>
 
