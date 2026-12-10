@@ -1,0 +1,55 @@
+/* 시험용 자료 공통 스타일. 글꼴은 Windows에 들어 있는 맑은 고딕을 씁니다. */
+@page { size: A4; margin: 0; }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: #fff; }
+body {
+  font-family: "Malgun Gothic", "맑은 고딕", sans-serif;
+  font-size: 12.5pt;
+  line-height: 1.75;
+  color: #111;
+}
+
+/* 한 쪽 = A4 한 장 */
+.page {
+  width: 210mm;
+  height: 297mm;
+  padding: 22mm 22mm 26mm;
+  position: relative;
+  page-break-after: always;
+  overflow: hidden;
+}
+.page:last-child { page-break-after: auto; }
+.running { font-size: 9.5pt; color: #555; border-bottom: 1px solid #999; padding-bottom: 2mm; margin-bottom: 7mm; }
+.pageno { position: absolute; bottom: 13mm; left: 0; right: 0; text-align: center; font-size: 10.5pt; color: #333; }
+
+h1 { font-size: 21pt; margin: 0 0 5mm; }
+h2 { font-size: 15.5pt; margin: 7mm 0 3mm; }
+h3 { font-size: 12.5pt; margin: 5mm 0 2mm; }
+p { margin: 0 0 3mm; }
+ol, ul { margin: 0 0 3mm; padding-left: 7mm; }
+li { margin-bottom: 2mm; }
+
+.box { border: 1.5px solid #222; padding: 4mm 6mm; margin: 4mm 0; }
+.box .label { font-weight: 700; margin-bottom: 1mm; }
+.note { background: #f0f0f0; padding: 3mm 5mm; margin: 4mm 0; }
+.formula { text-align: center; font-size: 14.5pt; margin: 3mm 0; }
+.answer-space { height: 26mm; }
+
+/* 수식: 변수는 기울여 쓰고, 분수는 위아래로 쌓습니다 */
+i { font-family: "Times New Roman", serif; font-size: 1.1em; }
+.frac { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; margin: 0 1mm; }
+.frac > span:first-child { border-bottom: 1px solid #111; padding: 0 1.5mm; }
+.frac > span:last-child { padding: 0 1.5mm; }
+.lim { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; margin-right: 1mm; line-height: 1.2; }
+.lim > span:last-child { font-size: 0.7em; }
+
+/* 프린트 사진용: 화면 크기를 1240x1754로 고정해 찍습니다 */
+body.sheet { width: 1240px; height: 1754px; padding: 90px 100px; font-size: 25px; overflow: hidden; }
+body.sheet h1 { font-size: 40px; margin-bottom: 8px; }
+body.sheet h2 { font-size: 29px; margin: 36px 0 12px; }
+body.sheet .sub { color: #444; font-size: 21px; border-bottom: 2px solid #222; padding-bottom: 14px; margin-bottom: 26px; }
+body.sheet .box { padding: 18px 28px; margin: 18px 0; }
+body.sheet .formula { font-size: 31px; margin: 12px 0; }
+body.sheet li { margin-bottom: 14px; }
+body.sheet ol { padding-left: 40px; }
+body.sheet .answer-space { height: 120px; }

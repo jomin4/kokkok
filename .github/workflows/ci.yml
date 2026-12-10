@@ -1,0 +1,22 @@
+name: 검사
+
+on:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    # 지금까지 Windows에서만 돌려 본 코드라 같은 환경에서 검사합니다.
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+      - run: bun install --frozen-lockfile
+      # 테스트는 가짜 Qwen과 가짜 검색으로 돌아서 API 키, Node.js, Rust가 필요 없습니다.
+      - run: bun run check

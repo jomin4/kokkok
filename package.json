@@ -1,0 +1,30 @@
+{
+  "name": "kokkok",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "bun scripts/dev.ts",
+    "test": "bun test",
+    "typecheck": "tsc --noEmit",
+    "check": "bun run typecheck && bun test",
+    "server": "bun --watch src/server/index.ts",
+    "flow": "bun scripts/run-flow.ts"
+  },
+  "dependencies": {
+    "@autorag/librarian": "^2.14.2",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "hono": "^4.13.22",
+    "openai": "^7.19.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.5",
+    "@types/react": "^19.3.2",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "playwright": "^1.65.2",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.8"
+  }
+}
