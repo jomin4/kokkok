@@ -13,11 +13,11 @@
 
 ![Qwen](https://img.shields.io/badge/Qwen-API-615CED) ![AutoRAG](https://img.shields.io/badge/AutoRAG-Lite-2A9D99) ![TypeScript](https://img.shields.io/badge/TypeScript-Bun%20%2B%20React-3178C6) ![tests](https://img.shields.io/badge/tests-422%20passed-1F7A77)
 
-<a href="https://youtu.be/mGEmbtFLqNw"><img src="docs/images/demo-video.jpg" alt="kokkok 시연 영상 보기 (YouTube, 2분 13초)" width="900"></a>
+<a href="https://youtu.be/uFv709cj9og"><img src="docs/images/demo-video.jpg" alt="kokkok 시연 영상 보기 (YouTube, 2분 13초)" width="900"></a>
 
 <img src="docs/images/learn-flow.gif" alt="학습 세션 시연: 공부할 내용을 적으면 튜터가 질문하고, 가운데 칠판에 근거 자료가 뜨고, 마치면 지식 그래프에 기록된다" width="900">
 
-**[시연 영상 (YouTube)](https://youtu.be/mGEmbtFLqNw)** · [시작하기](#더-보기) · [시스템 구조](#5-시스템-구조)
+**[시연 영상 (YouTube)](https://youtu.be/uFv709cj9og)** · [시작하기](#더-보기) · [시스템 구조](#5-시스템-구조)
 
 </div>
 
