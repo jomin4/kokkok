@@ -8,6 +8,8 @@
 | `vault.ts` | `workspace/vault/`를 읽고 쓰기, "자료만 있음" 노드, 그래프 화면이 읽을 데이터 |
 | `record.ts` | 세션 하나를 기록하는 흐름 |
 
+서버가 부르는 것: `recordSession(deps, sessionId)`(`RecordError`의 `status` 404·409·500), `syncMaterialNodes`, `readGraph`, `readNode`, `isSessionRecorded`(끝났는데 기록이 없는 세션 가리기, #74). 다시 공부하면 이어진 개념은 새것 뒤에 앞의 것을 이어 붙여 실선이 사라지지 않게 합니다. 노드 상세의 `history`는 앞 세션들의 설명(쓴 그대로, 새것부터)입니다.
+
 ## 세션 기록이 노드 파일로 바뀌는 과정
 
 ```
