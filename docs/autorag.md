@@ -116,6 +116,49 @@ enabled = true
 
 2026-12-09에 자료 10개(PDF 4, 사진 OCR 2, md·txt 4)로 확인했습니다. `sparse.id = "none"`인 색인에서 "등차수열의 합 공식"은 0건이었고, 고친 뒤 새로 고침(101초, 다시 색인 포함)을 한 번 하자 3건이 나왔습니다.
 
+### 첫 색인에서 MinSync 설치가 실패할 때 (2026-12-10, 대회 당일)
+
+`@autorag/librarian` 2.14.2는 `.autorag/bin/minsync.exe`가 없으면 아래 순서로 설치합니다(`dist/cli/index.js`의 `ensureMinSyncBinary`).
+
+1. PATH에 `cargo`가 있으면 `cargo install minsync --version 0.7.6 --locked --root .autorag/minsync-cargo`. **제한 시간이 10분**(`MINSYNC_CARGO_INSTALL_TIMEOUT_MS`)입니다.
+2. 실패하면 GitHub 릴리스(`NomaDamas/MinSync`)를 내려받아 sha256을 확인하고 PATH의 `tar`로 풉니다.
+
+이 노트북(16코어, 15.2GB)에서는 두 단계가 모두 실패했습니다.
+
+```
+error: MinSync is required but installing the `minsync` binary failed: tar: Cannot connect to C: resolve failed
+. Install it manually with `cargo install minsync`.
+```
+
+- 1번: 빌드가 10분을 넘겨 끊겼습니다(13:04 시작, 13:17 실패).
+- 2번: Git Bash에서 실행해 PATH의 첫 `tar`가 Git의 GNU tar였습니다. GNU tar는 `C:\…`를 원격 호스트 `C`로 읽습니다. Windows의 `C:\Windows\System32\tar.exe`(bsdtar)는 문제없습니다. 그래서 `search-autorag.ts`는 AutoRAG 명령과 검색 서버를 띄울 때 Windows에서 System32를 PATH 맨 앞에 둡니다.
+
+같은 `cargo install`을 제한 없이 다시 돌려도 실패했습니다. MinSync가 쓰는 `lance-encoding`의 빌드에 `protoc`(Protocol Buffers 컴파일러)가 필요한데 이 노트북에는 없습니다.
+
+```
+Error: Custom { kind: NotFound, error: "Could not find `protoc`. ..." }
+error: failed to compile `minsync v0.7.6`
+```
+
+된 방법: PATH에서 `cargo`를 빼고 색인을 갱신해 1번을 건너뛰고 2번(릴리스)으로 설치했습니다. 받은 것은 `minsync-v0.7.10-x86_64-pc-windows-msvc.zip`(127.5MB, sha256은 패키지가 확인)이고, 프로토타입 실측과 같은 0.7.10입니다.
+
+```
+# Git Bash
+PATH=$(echo "$PATH" | tr ':' '\n' | grep -vi cargo | paste -sd:) bun scripts/tools/search-check.ts "곱의 미분법"
+```
+
+결과(문서 3개: 교과서 PDF, 해설 PDF, 수업 메모):
+
+| 항목 | 값 |
+|---|---|
+| 색인 갱신(내려받기, 색인, SPLADE 다시 색인 포함) | 391초 |
+| SPLADE | 처음에 `none`으로 만들어져 `refresh()`가 `native:nlpai-lab/KURE-Sparse-nano`로 켬(#97이 이 노트북에서도 남) |
+| 검색 서버 연결 | 11.5초 |
+| "곱의 미분법" 검색 (topK 5) | 25.2초, 5건. 1위 교과서 7쪽, 4위 해설 PDF 1쪽(튜터만 봄) |
+| 진단 | `jikji-unavailable`(Jikji 실행 파일 없음, 우리는 쓰지 않음), `HIDDEN_TEXT_FILTERED` |
+
+`workspace/`를 지우고 처음부터 확인할 때(T7)는 `workspace/library/.autorag/bin/`과 `minsync-cargo/`를 따로 옮겨 두었다가 되돌립니다. 지우면 이 빌드를 다시 해야 합니다.
+
 ## 도구
 
 `tools/list`가 돌려주는 도구는 11개이고, 이 앱이 쓰는 것은 세 개입니다.

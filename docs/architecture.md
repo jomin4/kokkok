@@ -52,7 +52,7 @@ src/web     화면. 서버의 API만 부름
 | `qwen.ts`, `qwen-fake.ts`, `qwen-real.ts` | Qwen 인터페이스, 가짜 구현, 진짜 구현 |
 | `tutor-prompt.ts` | 진짜 튜터가 보낼 메시지 만들기(`src/tutor/prompts/`의 지시문 + 이번 턴의 재료), 돌아온 JSON의 형식 검사 |
 | `search.ts`, `search-autorag.ts`, `search-fake.ts` | 검색 인터페이스, AutoRAG Lite 구현, 테스트용 가짜 |
-| `answer-key.ts` | 해설 자료인지 가리기, 해설로 보이는 문단 가리기 |
+| `answer-key.ts` | 해설 자료인지 가리기(`isAnswerKey`, `isAnswerKeyPath`), 해설로 보이는 문단 가리기(`hideAnswerParagraphs`). 기준은 화면(`"screen"`, 기본)과 기록(`"records"`) 두 가지 |
 
 `types.ts`와 `workspace/`의 파일 형식은 세 모듈이 파일로 이어지는 약속입니다(`docs/contracts.md`). 바꾸면 세 모듈을 함께 고쳐야 하므로, 바꿀 때는 그것만 담은 커밋을 먼저 남깁니다.
 
@@ -100,7 +100,10 @@ Qwen이 맡는 일은 `Qwen` 인터페이스의 다섯 가지뿐입니다. 앱�
 |---|---|
 | `refresh()` | 설정이 없으면 `autorag lite init`, 이어서 `autorag lite refresh --method parsed,minsync` |
 | `search(query, topK)` | MCP 연결을 사용해 `autorag.search`를 부릅니다. 같은 검색어와 결과 수의 결과는 기억해 두고, 색인을 갱신하면 비웁니다 |
-| `readText(path)` | 색인이 뽑아 둔 글자를 읽습니다 |
+| `readText(path)` | 색인이 뽑아 둔 글자를 읽습니다. 파일은 `.autorag/parsed/files/<sha256("/library/" + path)>.md`입니다(AutoRAG의 `parsedOutputPath`와 같은 규칙) |
+| `close()` | 검색 서버 연결을 닫습니다 |
+
+- 명령줄(`autorag lite …`)과 검색 서버는 `node`로 설치된 패키지의 `dist/cli/index.js`, `dist/mcp/index.js`를 실행하고, 둘 다 `autoragEnv(libraryDir)`의 `AUTORAG_HOME`, `AUTORAG_CONFIG`를 받습니다. 테스트는 `createAutoRagSearch`의 `connect`, `run`, `remove`를 가짜로 바꿔 끼웁니다.
 
 AutoRAG가 돌려준 결과는 `toHit()`이 우리 형식으로 바꿉니다.
 
