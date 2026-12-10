@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "rea
 import { api, type FolderListing, type LibraryFile, type LibraryResponse, type Progress } from "../api";
 import { FolderPicker } from "../components/FolderPicker";
 import { PenMascot } from "../components/PenMascot";
+import { ConnectDialog } from "../components/ConnectDialog";
 import { SourceLogo } from "../components/SourceLogo";
 import { describeProgress, fileTitle, folderName, followReading, messageOf } from "../progress";
 import {
@@ -30,9 +31,6 @@ import {
   WELCOME,
   DEMO_BADGE,
   DEMO_CONNECTED,
-  DEMO_CONNECTING,
-  DEMO_PANEL_NOTE,
-  DEMO_PANEL_TITLE,
   type Source,
 } from "../start-script";
 import { connectionChoices, type Choice, type ReadKind, type StartStage } from "../start-flow";
@@ -348,63 +346,44 @@ function Actions({ children }: { children: ReactNode }) {
   return <div className="talk-actions">{children}</div>;
 }
 
-type DemoState = "connecting" | "connected";
-
-// 연결하는 듯 보이는 시간. 시연 영상에서 "연결 중"이 잠깐 보이게 합니다.
-const DEMO_CONNECT_MS = 900;
-
 function SourceGrid({ onFolder }: { onFolder: () => void }) {
-  // 시연용 예시 연결의 상태. 이 화면 안에서만 기억하고 서버에는 보내지 않습니다.
-  const [demo, setDemo] = useState<Record<string, DemoState>>({});
-  const timers = useRef<number[]>([]);
-  useEffect(() => () => timers.current.forEach((t) => window.clearTimeout(t)), []);
+  // 연결된 것처럼 보이는 예시 출처와 고른 곳. 이 화면 안에서만 기억하고 서버에는 보내지 않습니다.
+  const [connected, setConnected] = useState<Map<string, string>>(new Map());
+  const [opened, setOpened] = useState<Source | null>(null);
 
-  function toggle(source: Source) {
-    const state = demo[source.name];
-    if (state === "connecting") return;
-    if (state === "connected") {
-      setDemo(({ [source.name]: _, ...rest }) => rest);
-      return;
-    }
-    setDemo((d) => ({ ...d, [source.name]: "connecting" }));
-    timers.current.push(
-      window.setTimeout(() => setDemo((d) => ({ ...d, [source.name]: "connected" })), DEMO_CONNECT_MS),
-    );
+  function setOne(name: string, place: string | null) {
+    setConnected((prev) => {
+      const next = new Map(prev);
+      if (place) next.set(name, place);
+      else next.delete(name);
+      return next;
+    });
+    setOpened(null);
   }
 
-  const connected = SOURCES.filter((s) => demo[s.name] === "connected" && s.demo);
-
   return (
-    <div className="source-area">
+    <>
       <ul className="source-grid" aria-label="자료 출처">
         {SOURCES.map((source) => {
-          const state = demo[source.name];
-          const badge = source.available
-            ? "사용 가능"
-            : state === "connected"
-              ? DEMO_CONNECTED
-              : state === "connecting"
-                ? DEMO_CONNECTING
-                : DEMO_BADGE;
-          const className = ["source", source.available ? "available" : "demo", state ?? ""].join(" ").trim();
+          const on = connected.has(source.name);
+          const className = ["source", source.available ? "available" : "demo", on ? "connected" : ""].join(" ").trim();
           return (
             <li key={source.name}>
-              {/* 내 컴퓨터 폴더만 실제로 읽습니다. 나머지는 AutoRAG가 지원하는 연결을 예시로 보여 주는 단추이고,
+              {/* 내 컴퓨터 폴더만 실제로 읽습니다. 나머지는 AutoRAG가 지원하는 연결을 보여 주는 단추이고,
                   배지("예시 연결")를 숨기지 않아 화면 낭독기에도 그대로 읽힙니다. */}
               <button
                 type="button"
                 className={className}
-                onClick={source.available ? onFolder : () => toggle(source)}
-                aria-pressed={source.available ? undefined : state === "connected"}
+                onClick={source.available ? onFolder : () => setOpened(source)}
+                aria-haspopup="dialog"
                 autoFocus={source.available}
               >
                 <span className="source-top">
                   <span className="source-icon">
                     <SourceLogo icon={source.icon} />
                   </span>
-                  <span className={source.available || state === "connected" ? "source-badge on" : "source-badge"}>
-                    {state === "connecting" && <span className="source-spinner" aria-hidden="true" />}
-                    {badge}
+                  <span className={source.available || on ? "source-badge on" : "source-badge"}>
+                    {source.available ? "사용 가능" : on ? DEMO_CONNECTED : DEMO_BADGE}
                   </span>
                 </span>
                 <strong>{source.name}</strong>
@@ -415,37 +394,16 @@ function SourceGrid({ onFolder }: { onFolder: () => void }) {
         })}
       </ul>
 
-      {connected.length > 0 && (
-        <section className="demo-panel" aria-label={DEMO_PANEL_TITLE} aria-live="polite">
-          <header className="demo-panel-head">
-            <strong>{DEMO_PANEL_TITLE}</strong>
-            <span className="demo-panel-note">{DEMO_PANEL_NOTE}</span>
-          </header>
-          <ul className="demo-list">
-            {connected.map((source) => (
-              <li key={source.name}>
-                <span className="demo-source">
-                  <span className="source-icon small">
-                    <SourceLogo icon={source.icon} />
-                  </span>
-                  <span>
-                    <strong>{source.name}</strong>
-                    <span className="demo-where">
-                      {source.demo!.where} · {source.demo!.found}
-                    </span>
-                  </span>
-                </span>
-                <ul className="demo-items">
-                  {source.demo!.items.map((item) => (
-                    <li key={item}>{item}</li>
-                  ))}
-                </ul>
-              </li>
-            ))}
-          </ul>
-        </section>
+      {opened && (
+        <ConnectDialog
+          source={opened}
+          connectedPlace={connected.get(opened.name) ?? null}
+          onCancel={() => setOpened(null)}
+          onConnect={(place) => setOne(opened.name, place)}
+          onDisconnect={() => setOne(opened.name, null)}
+        />
       )}
-    </div>
+    </>
   );
 }
 
