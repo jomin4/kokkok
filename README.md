@@ -13,9 +13,7 @@
 
 ![Qwen](https://img.shields.io/badge/Qwen-API-615CED) ![AutoRAG](https://img.shields.io/badge/AutoRAG-Lite-2A9D99) ![TypeScript](https://img.shields.io/badge/TypeScript-Bun%20%2B%20React-3178C6) ![tests](https://img.shields.io/badge/tests-422%20passed-1F7A77)
 
-**[채울 곳] 학습 흐름 GIF** (`docs/images/learn-flow.gif`, 당일 화면으로 녹화)
-
-<!-- <img src="docs/images/learn-flow.gif" alt="학습 세션 시연: 공부할 내용을 적으면 튜터가 질문하고, 가운데 칠판에 근거 자료가 뜨고, 마치면 지식 그래프에 기록된다" width="900"> -->
+<img src="docs/images/learn-flow.gif" alt="학습 세션 시연: 공부할 내용을 적으면 튜터가 질문하고, 가운데 칠판에 근거 자료가 뜨고, 마치면 지식 그래프에 기록된다" width="900">
 
 **[채울 곳] 시연 영상 (YouTube)** · [시작하기](#더-보기) · [시스템 구조](#5-시스템-구조)
 
@@ -99,9 +97,7 @@ kokkok은 학생이 학교와 학원에서 받은 자료를 한 폴더에 모으
 
 ### 4.1 모으기: 흩어진 자료를 한곳에
 
-**[채울 곳] `docs/images/collect.gif`**
-
-<!-- <img src="docs/images/collect.gif" alt="시작 화면에서 폴더를 연결하면 사진과 PDF를 읽고, 자료에서 찾은 개념이 나온다" width="900"> -->
+<img src="docs/images/collect.gif" alt="시작 화면에서 폴더를 연결하면 사진과 PDF를 읽고, 자료에서 찾은 개념이 나온다" width="900">
 
 - PDF, 학습지·필기 사진, 메모를 읽습니다. 사진은 Qwen OCR이 글로 바꿉니다.
 - Qwen이 자료마다 배울 수 있는 개념 이름을 붙이고, 이미 붙인 이름과 맞춰 같은 개념을 한 이름으로 모읍니다.
@@ -110,9 +106,7 @@ kokkok은 학생이 학교와 학원에서 받은 자료를 한 폴더에 모으
 
 ### 4.2 배우기: 답 없이 끝까지 생각하는 다섯 단계
 
-**[채울 곳] `docs/images/board.gif`**
-
-<!-- <img src="docs/images/board.gif" alt="가운데 칠판에 근거 자료가 뜨고 오른쪽에서 튜터와 대화한다. 튜터 말의 근거 번호를 누르면 칠판이 그 자료로 바뀌고 펜 캐릭터가 칠판을 두드린다" width="900"> -->
+<img src="docs/images/board.gif" alt="가운데 칠판에 근거 자료가 뜨고 오른쪽에서 튜터와 대화하며 설명해 보기로 넘어간다" width="900">
 
 | 목표 잡기 | 먼저 해 보기 | 자료 읽기 | 설명해 보기 | 돌아보기 |
 |:---:|:---:|:---:|:---:|:---:|
@@ -125,9 +119,7 @@ kokkok은 학생이 학교와 학원에서 받은 자료를 한 폴더에 모으
 
 ### 4.3 남기기: 내 지식이 쌓이는 그래프
 
-**[채울 곳] `docs/images/graph.gif`**
-
-<!-- <img src="docs/images/graph.gif" alt="학습을 마치면 지식 그래프에 개념 노드가 생기고, 노드를 누르면 내가 쓴 설명이 그대로 보인다" width="900"> -->
+<img src="docs/images/graph.gif" alt="학습을 마치면 지식 그래프에 개념 노드가 생기고, 노드를 누르면 내가 쓴 설명이 그대로 보인다" width="900">
 
 - 학습을 마치면 개념 노드가 생기고, Qwen이 그래프의 기존 개념과 이름을 맞추고 이어질 개념을 고릅니다.
 - 노드에는 학생이 쓴 설명이 요약하거나 다듬지 않은 그대로 남습니다.
@@ -141,16 +133,14 @@ kokkok은 학생이 학교와 학원에서 받은 자료를 한 폴더에 모으
 
 **답을 달라고 해도 답을 주지 않습니다**
 
-**[채울 곳] `docs/images/refusal.png`**
-<!-- <img src="docs/images/refusal.png" alt="학생이 정답과 풀이를 달라고 하자 튜터가 답 대신 다음 한 단계를 묻는다"> -->
+<img src="docs/images/refusal.png" alt="학생이 정답과 풀이를 달라고 하자 튜터가 답 대신 다음 한 단계를 묻는다">
 
 </td>
 <td width="50%" valign="top">
 
 **근거가 없으면 "자료 근거 없음"을 붙입니다**
 
-**[채울 곳] `docs/images/no-evidence.png`**
-<!-- <img src="docs/images/no-evidence.png" alt="자료에서 근거를 찾지 못한 튜터 응답에 주황색 자료 근거 없음 표시가 붙어 있다"> -->
+<img src="docs/images/no-evidence.png" alt="자료에서 근거를 찾지 못한 튜터 응답에 주황색 자료 근거 없음 표시가 붙어 있다">
 
 </td>
 </tr>
@@ -159,16 +149,14 @@ kokkok은 학생이 학교와 학원에서 받은 자료를 한 폴더에 모으
 
 **해설 자료는 튜터만 보고 화면에 띄우지 않습니다**
 
-**[채울 곳] `docs/images/answer-key-hidden.png`**
-<!-- <img src="docs/images/answer-key-hidden.png" alt="수집함에서 해설 PDF가 해설 · 튜터만 봄으로 표시되고 내용이 보이지 않는다"> -->
+<img src="docs/images/answer-key-hidden.png" alt="수집함에서 해설 PDF가 해설 · 튜터만 봄으로 표시되고 내용이 보이지 않는다">
 
 </td>
 <td width="50%" valign="top">
 
 **학생이 쓴 설명은 그대로 저장합니다**
 
-**[채울 곳] `docs/images/student-words.png`**
-<!-- <img src="docs/images/student-words.png" alt="지식 그래프의 노드 기록에 내 설명 · 내가 쓴 그대로가 학생 문장 그대로 남아 있다"> -->
+<img src="docs/images/student-words.png" alt="지식 그래프의 노드 기록에 내 설명 · 내가 쓴 그대로가 학생 문장 그대로 남아 있다">
 
 </td>
 </tr>
@@ -241,6 +229,7 @@ kokkok은 학생이 학교와 학원에서 받은 자료를 한 폴더에 모으
 
 - 테스트는 가짜 Qwen으로 돌립니다. 실제 API를 부르는 테스트는 만들지 않습니다.
 - 진짜 Qwen과 AutoRAG로는 시험용 자료를 넣고 처음부터 끝까지 따로 실행해 확인합니다.
+- 이 README의 GIF와 화면 사진은 `scripts/demo/record.ts`로 녹화한 당일 화면입니다. 튜터 응답은 시연용 가짜 Qwen의 고정 문장이고, 답 거절 사진만 진짜 Qwen 회차의 세션 기록을 띄운 화면입니다.
 
 당일 T7에서 진짜 Qwen과 AutoRAG로 수학 시험용 자료(`samples/학교자료/수학`)와, 같은 형식으로 새로 만든 물리 자료를 넣고 학습을 끝까지 돌렸습니다. 그때 찾고 고친 것입니다(커밋 `44372b1`).
 
@@ -287,7 +276,7 @@ kokkok은 학생이 학교와 학원에서 받은 자료를 한 폴더에 모으
 
 | 작업 | 당일 커밋 | 테스트 | 개발 시간 |
 |:---:|:---:|:---:|:---:|
-| T0~T8 끝, T9 진행 중 | 26개 | 422개 통과 | 12월 10일, 첫 코드 커밋 12:42 |
+| T0~T8 끝, T9 진행 중 | 27개 | 422개 통과 | 12월 10일, 첫 코드 커밋 12:42 |
 
 <br>
 
@@ -311,7 +300,9 @@ kokkok은 학생이 학교와 학원에서 받은 자료를 한 폴더에 모으
 - 2단계 "먼저 해 보기"에서 학생이 답을 조르면, 다시 묻는 말에 힌트가 섞일 때가 있습니다.
 - 같은 개념이 다른 이름(예: "관성 법칙"과 "뉴턴 운동 제1법칙")으로 따로 노드가 될 때가 있습니다.
 - 4단계 "설명해 보기"에서 주제와 먼 말도 설명 칸에 먼저 기록되고, 뒤에 한 설명으로 바뀝니다.
-- 향후 계획: **[채울 곳]**
+- 향후 계획
+  - **수집처 늘리기.** 지금은 내 컴퓨터 폴더만 실제로 연결되고, 시작 화면의 카카오톡, 디스코드 같은 출처는 예시 연결입니다. AutoRAG가 지원하는 도구를 실제 수집처로 이어, 흩어진 자료를 더 많은 곳에서 모읍니다.
+  - **Qwen 튜터 지시문 다듬기.** 위의 한계(2단계 힌트, 검색어, 같은 개념의 다른 이름)를 줄이도록 단계별 지시문과 규칙 검사를 더 다듬습니다.
 
 <br>
 
