@@ -7,6 +7,7 @@ import { RECENT_TURNS, SEARCH_STEPS } from "../shared/tutor-prompt";
 import { emptyRecord, type Session, type Turn, type TutorHit, type TutorReply, type TutorTurn } from "../shared/types";
 import {
   checkOpeningEvidence,
+  checkRepeat,
   checkReply,
   findAnswerLeak,
   fixGrounded,
@@ -323,6 +324,10 @@ async function reviewedReply(
     // 단계를 넘기는 응답의 말은 화면에 가지 않으므로 길이, 질문 수, 답 판정을 하지 않습니다(#13 #30).
     const advancing = !opening && applyReply(session, reply, applyContext(ctx, hits, studentText)).step > session.step;
     if (!advancing) found.push(...checkReply(reply));
+    if (!advancing) {
+      const repeated = checkRepeat(reply, session.turns);
+      if (repeated) found.push(repeated);
+    }
     if (opening && session.step === 3) {
       const evidence = checkOpeningEvidence(reply, hits);
       if (evidence) found.push(evidence);

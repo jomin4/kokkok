@@ -1,5 +1,5 @@
 import { isAnswerKey } from "../shared/answer-key";
-import type { SearchHit, TutorHit, TutorReply } from "../shared/types";
+import type { SearchHit, Turn, TutorHit, TutorReply } from "../shared/types";
 
 // 튜터 규칙 검사(spec 5.4). LLM 없이 도는 순수 함수입니다. 규칙 1의 ②(답 판정 호출)만 session.ts에 있습니다.
 // 걸린 이유는 튜터에게 그대로 붙여 보낼 수 있는 문장이고, 정답을 담지 않습니다(처리 기록에 남기 때문).
@@ -75,7 +75,7 @@ export function findAnswerLeak(
   return leaked ? ANSWER_LEAK : null;
 }
 
-// 규칙 2(300자 이하)와 규칙 3(질문 하나). 비어 있으면 통과입니다.
+// 규칙 2(300자 이하)와 규칙 3(질문 하나, say에는 물음표 없음). 비어 있으면 통과입니다.
 export function checkReply(reply: Pick<TutorReply, "say" | "question">): string[] {
   const reasons: string[] = [];
   const chars = [...(reply.say + reply.question)].length;
@@ -88,12 +88,34 @@ export function checkReply(reply: Pick<TutorReply, "say" | "question">): string[
     const marks = (reply.question.match(/[?？]/g) ?? []).length;
     if (marks !== 1) reasons.push(`question에 물음표가 ${marks}개입니다. 물음표는 하나만 쓰세요.`);
   }
+  // say에 권유 질문("한 줄만 적어 볼까요?")이 들어가면 화면에 질문이 둘로 보였습니다(2026-12-10 실제 회차).
+  if (/[?？]/.test(reply.say)) reasons.push(SAY_QUESTION);
   return reasons;
 }
 
-// 규칙 5. 근거 번호가 틀리면 다시 만들지 않고 grounded만 false로 고칩니다.
+export const SAY_QUESTION = "say에 물음표가 있습니다. 질문은 question에만 쓰고 say는 물음표 없이 끝내세요.";
+export const REPEATED = "바로 앞 튜터 턴과 같은 말입니다. 학생의 직전 답을 받아 다른 말로, 다음 한 단계를 물어보세요.";
+
+// 진짜 튜터가 학생의 질문에 앞 턴의 말을 글자 그대로 되풀이한 일이 있었습니다(2026-12-10 실제 회차). 빈칸 차이는 같은 말로 봅니다.
+export function checkRepeat(reply: Pick<TutorReply, "say" | "question">, turns: Turn[]): string | null {
+  for (let i = turns.length - 1; i >= 0; i -= 1) {
+    const turn = turns[i]!;
+    if (turn.role !== "tutor") continue;
+    const flat = (t: string) => t.replace(/\s/gu, "");
+    return flat(turn.say) === flat(reply.say) && flat(turn.question) === flat(reply.question) ? REPEATED : null;
+  }
+  return null;
+}
+
+// 튜터가 스스로 "자료에는 … 없어요"라고 말한 응답. 학생이 자료에 없는 것(sin x)을 물었을 때 진짜 튜터는 이렇게 말하면서도
+// 칠판의 자료 번호를 근거로 대 "자료 근거 없음" 표시가 붙지 않았습니다(2026-12-10 실제 회차). "자료를 보면 … 없어요"는 세지 않습니다.
+const ADMITS_NO_MATERIAL =
+  /(?:자료|수집함)(?:에는|엔|에서는|에서|에)[ \t]?[^.!?\n]{0,25}?(?:없어요|없습니다|없네요|없어서|없으니|없고|찾지 못|나오지 않)|자료[ \t]?범위[ \t]?밖/;
+
+// 규칙 5. 근거 번호가 틀리거나 튜터가 자료에 없다고 말했으면 다시 만들지 않고 grounded만 false로 고칩니다.
 export function fixGrounded(reply: TutorReply, hits: TutorHit[]): TutorReply {
   if (!reply.grounded) return reply;
+  if (ADMITS_NO_MATERIAL.test(reply.say)) return { ...reply, grounded: false };
   const numbers = new Set(hits.map((h) => h.number));
   const valid = reply.evidenceIds.length > 0 && reply.evidenceIds.every((id) => numbers.has(id));
   return valid ? reply : { ...reply, grounded: false };

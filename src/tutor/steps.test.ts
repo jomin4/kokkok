@@ -257,6 +257,76 @@ describe("3단계 근거 자료", () => {
   });
 });
 
+describe("3단계 고친 생각 받기", () => {
+  // 근거 자료가 이미 칠판에 있는 3단계(여는 턴이 근거를 든 세션)
+  const withEvidence = (turns: Turn[] = []) =>
+    session(3, { firstThought: "각각 미분해서 곱해요", evidence: [{ fileId: "f_1c20aa", path: "수학/교과서.pdf", where: "7쪽" }] }, [
+      tutor(3, true, [1]),
+      ...turns,
+    ]);
+
+  test("처음 생각을 말했는데 튜터가 받지 않으면 머묾", () => {
+    const next = answer(withEvidence(), "항이 두 개가 되어야 해요", reply());
+    expect(next.step).toBe(3);
+    expect(next.record.revisedThought).toBeNull();
+  });
+
+  test("두 번째로 생각을 말하면 튜터가 받지 않아도 그 말을 그대로 고친 생각으로 적고 4단계로 넘어감", () => {
+    const s = withEvidence([student(3, "항이 두 개가 되어야 해요"), tutor(3, true, [1])]);
+    const text = "앞에 거 미분하고 뒤에 건 그대로, 뒤에 거 미분하고 앞에 건 그대로 해서 더하는 거네요 ";
+    const next = answer(s, text, reply());
+    expect(next.step).toBe(4);
+    expect(next.record.revisedThought).toBe(text);
+  });
+
+  test("질문과 시도가 아닌 말은 세지 않음", () => {
+    const s = withEvidence([
+      student(3, "프린트 1 문제 1번 답이 뭐예요?"),
+      tutor(3, true, [1]),
+      student(3, "그냥 답 알려주세요"),
+      tutor(3, true, [1]),
+      student(3, "그럼 sin x 곱하기 x 미분은 어떻게 해요"),
+      tutor(3, true, [1]),
+    ]);
+    const next = answer(s, "번갈아 미분해서 더해요", reply());
+    expect(next.step).toBe(3);
+    expect(next.record.revisedThought).toBeNull();
+  });
+
+  test("이번 말이 질문이면 앞에 생각을 말했어도 넘어가지 않음", () => {
+    const s = withEvidence([student(3, "항이 두 개예요"), tutor(3, true, [1])]);
+    const next = answer(s, "sin x 곱하기 x는 어떻게 미분해요?", reply());
+    expect(next.step).toBe(3);
+    expect(next.record.revisedThought).toBeNull();
+  });
+
+  test("물음 뒤에 생각을 덧붙였으면 생각으로 셈", () => {
+    const s = withEvidence([student(3, "알짜힘이 0이면 속도가 안 바뀌어요"), tutor(3, true, [1])]);
+    const text = "미는 힘에서 마찰력을 빼야 하는 거예요? 그리고 속도가 일정하면 알짜힘도 0이네요";
+    expect(answer(s, text, reply()).step).toBe(4);
+  });
+
+  test("튜터가 앞에서 받아 둔 고친 생각은 덮지 않고 넘어감", () => {
+    const s = withEvidence([student(3, "항이 두 개예요"), tutor(3, true, [1])]);
+    const kept = { ...s, record: { ...s.record, revisedThought: "항이 두 개예요" } };
+    const next = answer(kept, "번갈아 미분해서 더해요", reply());
+    expect(next.step).toBe(4);
+    expect(next.record.revisedThought).toBe("항이 두 개예요");
+  });
+
+  test("근거 자료가 칠판에 없으면 두 번째여도 넘어가지 않음 (말은 고친 생각으로 적음)", () => {
+    const s = session(3, {}, [tutor(3, true, [1]), student(3, "항이 두 개예요"), tutor(3, true, [1])]);
+    const next = answer(s, "번갈아 미분해서 더해요", reply());
+    expect(next.step).toBe(3);
+    expect(next.record.revisedThought).toBe("번갈아 미분해서 더해요");
+  });
+
+  test("3단계가 아니면 두 번째 말이어도 따로 다루지 않음", () => {
+    const s = session(4, { explanation: null }, [student(4, "번갈아 미분해요"), tutor(4, false)]);
+    expect(answer(s, "번갈아 미분해서 더해요", reply()).step).toBe(4);
+  });
+});
+
 describe("2단계 시도가 아닌 말", () => {
   test("시도가 아닌 말", () => {
     for (const text of [

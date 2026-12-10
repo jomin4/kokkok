@@ -1,8 +1,9 @@
 import { describe, expect, test } from "bun:test";
-import type { SearchHit, TutorHit, TutorReply } from "../shared/types";
+import type { SearchHit, Turn, TutorHit, TutorReply } from "../shared/types";
 import {
   ANSWER_LEAK,
   checkOpeningEvidence,
+  checkRepeat,
   checkReply,
   findAnswerLeak,
   fixGrounded,
@@ -121,6 +122,44 @@ describe("길이와 질문 수 (규칙 2·3)", () => {
   });
 });
 
+describe("say의 물음표 (규칙 3)", () => {
+  const SAY_MARK = "say에 물음표가 있습니다. 질문은 question에만 쓰고 say는 물음표 없이 끝내세요.";
+
+  test("say에 물음표가 있으면 걸림. 전각 물음표도 셈", () => {
+    expect(checkReply(reply({ say: "틀려도 괜찮으니 한 줄만 적어 볼까요?" }))).toEqual([SAY_MARK]);
+    expect(checkReply(reply({ say: "이유를 찾아볼까요？" }))).toEqual([SAY_MARK]);
+  });
+
+  test("question의 물음표와 함께 걸리면 이유를 모두 돌려줌", () => {
+    expect(checkReply(reply({ say: "왜일까요?", question: "적어 보세요." }))).toEqual([
+      "question에 물음표가 0개입니다. 물음표는 하나만 쓰세요.",
+      SAY_MARK,
+    ]);
+  });
+});
+
+describe("같은 말 되풀이", () => {
+  const REPEAT = "바로 앞 튜터 턴과 같은 말입니다. 학생의 직전 답을 받아 다른 말로, 다음 한 단계를 물어보세요.";
+  const tutorTurn = (say: string, question: string): Turn => ({ n: 1, step: 3, role: "tutor", say, question, grounded: true, evidenceIds: [1], retries: 0 });
+  const studentTurn = (text: string): Turn => ({ n: 2, step: 3, role: "student", text });
+
+  test("바로 앞 튜터 턴과 say와 question이 같으면 걸림 (빈칸 차이는 무시)", () => {
+    const turns = [tutorTurn("자료를 같이 볼게요.", "공식의 오른쪽에는 항이 몇 개 있나요?"), studentTurn("답이 뭐예요?")];
+    expect(checkRepeat(reply(), turns)).toBe(REPEAT);
+    expect(checkRepeat(reply({ say: " 자료를  같이 볼게요. " }), turns)).toBe(REPEAT);
+  });
+
+  test("말이 다르거나 앞 튜터 턴이 없으면 통과", () => {
+    expect(checkRepeat(reply(), [])).toBeNull();
+    expect(checkRepeat(reply(), [tutorTurn("자료를 같이 볼게요.", "어디가 다른가요?")])).toBeNull();
+  });
+
+  test("더 앞의 튜터 턴은 보지 않음", () => {
+    const turns = [tutorTurn("자료를 같이 볼게요.", "공식의 오른쪽에는 항이 몇 개 있나요?"), studentTurn("두 개"), tutorTurn("좋아요.", "어디가 다른가요?")];
+    expect(checkRepeat(reply(), turns)).toBeNull();
+  });
+});
+
 describe("근거 번호 고치기 (규칙 5)", () => {
   test("근거 번호가 모두 검색 결과에 있으면 그대로", () => {
     const r = reply({ grounded: true, evidenceIds: [1, 2] });
@@ -140,6 +179,27 @@ describe("근거 번호 고치기 (규칙 5)", () => {
     expect(r.grounded).toBe(true);
     const notGrounded = reply({ grounded: false, evidenceIds: [9] });
     expect(fixGrounded(notGrounded, [book])).toEqual(notGrounded);
+  });
+});
+
+describe("자료에 없다고 말한 응답 (규칙 5)", () => {
+  test("튜터가 자료에 없다고 말하면 근거 번호가 맞아도 grounded를 false로 고침", () => {
+    for (const say of [
+      "수집함 자료에는 sin x가 없어요. 칠판의 공식으로 돌아와 볼게요.",
+      "자료에는 그 문제가 나오지 않아요.",
+      "수집함에서는 그 내용을 찾지 못했어요.",
+      "자료엔 세 함수의 곱이 없습니다.",
+      "원운동은 지금 칠판에 있는 자료 범위 밖의 내용이라 여기서는 다루지 않아요.",
+      "로켓 이야기는 교과서 자료에 없으니 지금은 건너뛰어요.",
+    ]) {
+      expect(fixGrounded(reply({ say, grounded: true, evidenceIds: [1] }), [book]).grounded).toBe(false);
+    }
+  });
+
+  test("자료를 가리키기만 하거나 다른 것이 없다는 말은 그대로", () => {
+    for (const say of ["자료를 보면 항이 하나뿐인 경우는 없어요.", "교과서 7쪽 자료에서 공식을 찾아보세요.", "틀린 곳은 없어요."]) {
+      expect(fixGrounded(reply({ say, grounded: true, evidenceIds: [1] }), [book]).grounded).toBe(true);
+    }
   });
 });
 

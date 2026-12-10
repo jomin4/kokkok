@@ -77,6 +77,30 @@ function nonAttemptStreak(session: Session): number {
   return count;
 }
 
+// ── 3단계: 두 번째 생각에서 넘기기 ──
+// 진짜 튜터는 학생이 고친 생각을 말해도 받지 않고 계산, 정리, "왜 그런지"를 더 시키며 3단계에 머물렀습니다(2026-12-10 실제 회차).
+// 그래서 3단계에서 학생이 두 번째로 생각을 말하면 튜터가 받지 않아도 그 말을 고친 생각으로 적고 넘깁니다.
+// 질문과 시도가 아닌 말("모르겠어요", "답 알려 주세요")은 생각으로 세지 않습니다.
+
+const QUESTION_MARK_END = /[?？]\s*$/;
+// 물음표 없이 끝난 질문("…미분은 어떻게 해요")
+const ASKS_HOW = /(?:어떻게|왜|뭘|무엇을|뭐|어디를|언제)(?:해요|하나요|하죠|해|하면돼요|하면되나요|풀어요|풀어야해요|돼요|되나요|인가요|일까요|예요|에요)$/;
+
+export function isQuestion(text: string): boolean {
+  if (QUESTION_MARK_END.test(text)) return true;
+  const sentences = text.split(/[.!?。？！…\n]+/).map((t) => t.replace(/[\s~^,·ㅠㅜㅋㅎ]/gu, "")).filter((t) => t !== "");
+  const last = sentences[sentences.length - 1] ?? "";
+  return ASKS_ANSWER.test(last) || ASKS_HOW.test(last);
+}
+
+// 학생이 자기 생각을 말한 것인지. 마지막 문장이 질문이면 생각으로 보지 않습니다.
+function isStatement(text: string): boolean {
+  return !isNonAttempt(text) && !isQuestion(text);
+}
+
+// 3단계에서 넘기기로 정하는 생각의 수
+export const STEP3_STATEMENTS = 2;
+
 function studentTurnsAt(session: Session, step: number): StudentTurn[] {
   return session.turns.filter((t): t is StudentTurn => t.role === "student" && t.step === step);
 }
@@ -154,11 +178,19 @@ export function applyReply(session: Session, reply: TutorReply, ctx: ApplyContex
 
   if (step === 3) addEvidence(next, reply, ctx);
 
+  // 3단계: 두 번째 생각이면 튜터가 받지 않아도 학생 글을 그대로 고친 생각으로 적고 넘깁니다. 받아 둔 생각은 덮지 않습니다.
+  const settled =
+    step === 3 &&
+    !opening &&
+    isStatement(ctx.studentText!) &&
+    studentTurnsAt(next, 3).filter((t) => isStatement(t.text)).length >= STEP3_STATEMENTS;
+  if (settled && !filled(next.record.revisedThought)) next.record.revisedThought = ctx.studentText;
+
   // 단계를 여는 턴의 stepDone은 듣지 않습니다. 한 요청에서 단계는 한 번만 오릅니다.
   if (opening) return next;
   if (streak === 1) return next;
-  // 5단계는 두 칸이 차면 stepDone과 관계없이 넘어갑니다(#98).
-  const wants = reply.stepDone || step === 5 || giveUp;
+  // 5단계는 두 칸이 차면, 3단계는 두 번째 생각이면 stepDone과 관계없이 넘어갑니다(#98).
+  const wants = reply.stepDone || step === 5 || giveUp || settled;
   if (!wants || !canAdvance(next)) return next;
 
   if (step === 4) next.record.explainedAlone = studentTurnsAt(next, 4).length === 1;

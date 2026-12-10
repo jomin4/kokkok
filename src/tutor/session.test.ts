@@ -7,7 +7,7 @@ import { createFakeQwen } from "../shared/qwen-fake";
 import type { Search } from "../shared/search";
 import { createFakeSearch, type FakeDoc } from "../shared/search-fake";
 import type { TutorReply, TutorTurn } from "../shared/types";
-import { ANSWER_LEAK, CHECK_FAILED, checkReply, REVEALS_ANSWER } from "./rules";
+import { ANSWER_LEAK, CHECK_FAILED, checkReply, REPEATED, REVEALS_ANSWER } from "./rules";
 import {
   createSession,
   listSessions,
@@ -428,6 +428,18 @@ describe("다시 만들기", () => {
     const turn = s.turns[0] as TutorTurn;
     expect(turn.retries).toBe(1);
     expect(turn.say).toBe("오늘 공부할 내용을 정했어요.");
+  });
+
+  test("바로 앞 튜터 턴을 글자 그대로 되풀이한 응답은 다시 만듦", async () => {
+    let opening: TutorReply | null = null;
+    const q = spy((_input, call, base) => {
+      if (call === 1) opening = base;
+      return call === 2 ? { ...opening!, stepDone: false, capture: { field: "priorLevel", value: null } } : base;
+    });
+    const d = deps(q.qwen);
+    const s = await createSession(d, TOPIC);
+    await takeTurn(d, s.id, "답이 뭐예요?");
+    expect(q.inputs[2]!.retryReasons).toEqual([REPEATED]);
   });
 
   test("두 번 다시 만들어도 걸리면 안전한 문장으로 대신하고 retries 2", async () => {
