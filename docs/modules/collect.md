@@ -6,7 +6,12 @@
 |---|---|
 | `kind.ts` | 확장자로 종류(`document`, `image`, `audio`, `unsupported`)를 가릅니다 |
 | `collect.ts` | 폴더 읽기, 종류별 처리, 자료 목록 쓰기, 색인 요청, 개념 붙이기 |
-| `concept-names.ts` | 돌아온 개념 이름을 이미 붙인 이름에 맞춥니다 |
+| `concept-names.ts` | 돌아온 개념 이름을 이미 붙인 이름에 맞춥니다(`alignConcepts`, 공백 규칙은 `shared/concept-name.ts`의 `normalizeConceptName`), 쓸 수 없는 이름 거르기(`isUsableConceptName`) |
+| `ocr-text.ts` | OCR 응답을 감싼 LaTeX 틀 벗기기(`plainOcrText`). 수식(`$…$`)은 건드리지 않습니다 |
+
+서버가 부르는 것(`collect.ts`): `collectFolder(folder, deps)`(진행 상황은 `onProgress`로 `{ phase, current, done, total }`), `readManifest`, `readMaterialText`(자료 하나의 글), `browseFolder`, `overlapsWorkspace`, `connectedFolder`, `folderChosen`, `setFolder`(`workspace/settings.json`). 사진 사본의 `tool`은 서버가 넘기는 `ocrTool`(진짜 모드에서는 `QWEN_OCR_MODEL`)입니다.
+
+태깅 결과는 `workspace/collect-tags.json`에 자료 경로별(해시, 도구, 성공 여부, 실패 횟수, 개념)로 남깁니다. 개념이 0개인 결과도 다시 부르지 않고(#9), 같은 내용이 세 번 실패하면 더 부르지 않으려는 것입니다(#54). 모으기만 읽습니다.
 
 ## 흐름
 
