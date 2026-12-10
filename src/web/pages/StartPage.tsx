@@ -3,8 +3,8 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { api, type FolderListing, type LibraryFile, type LibraryResponse, type Progress } from "../api";
 import { FolderPicker } from "../components/FolderPicker";
-import { Icon } from "../components/Marks";
 import { PenMascot } from "../components/PenMascot";
+import { SourceLogo } from "../components/SourceLogo";
 import { describeProgress, fileTitle, folderName, followReading, messageOf } from "../progress";
 import {
   ASK_SOURCE,
@@ -28,7 +28,12 @@ import {
   WANT_ANSWER,
   WANT_ANSWER_REPLY,
   WELCOME,
-  type SourceIcon,
+  DEMO_BADGE,
+  DEMO_CONNECTED,
+  DEMO_CONNECTING,
+  DEMO_PANEL_NOTE,
+  DEMO_PANEL_TITLE,
+  type Source,
 } from "../start-script";
 import { connectionChoices, type Choice, type ReadKind, type StartStage } from "../start-flow";
 import { STEP_DESCRIPTIONS, STEP_NAMES } from "../theme";
@@ -343,34 +348,104 @@ function Actions({ children }: { children: ReactNode }) {
   return <div className="talk-actions">{children}</div>;
 }
 
+type DemoState = "connecting" | "connected";
+
+// 연결하는 듯 보이는 시간. 시연 영상에서 "연결 중"이 잠깐 보이게 합니다.
+const DEMO_CONNECT_MS = 900;
+
 function SourceGrid({ onFolder }: { onFolder: () => void }) {
+  // 시연용 예시 연결의 상태. 이 화면 안에서만 기억하고 서버에는 보내지 않습니다.
+  const [demo, setDemo] = useState<Record<string, DemoState>>({});
+  const timers = useRef<number[]>([]);
+  useEffect(() => () => timers.current.forEach((t) => window.clearTimeout(t)), []);
+
+  function toggle(source: Source) {
+    const state = demo[source.name];
+    if (state === "connecting") return;
+    if (state === "connected") {
+      setDemo(({ [source.name]: _, ...rest }) => rest);
+      return;
+    }
+    setDemo((d) => ({ ...d, [source.name]: "connecting" }));
+    timers.current.push(
+      window.setTimeout(() => setDemo((d) => ({ ...d, [source.name]: "connected" })), DEMO_CONNECT_MS),
+    );
+  }
+
+  const connected = SOURCES.filter((s) => demo[s.name] === "connected" && s.demo);
+
   return (
-    <ul className="source-grid" aria-label="자료 출처">
-      {SOURCES.map((source) => (
-        <li key={source.name}>
-          {/* "준비 중" 출처는 확장 가능성을 보이는 표시일 뿐이라 누를 수 없고(spec 10장),
-              배지 글자를 숨기지 않아 화면 낭독기에도 "준비 중"으로 읽힙니다. */}
-          <button
-            type="button"
-            className={source.available ? "source available" : "source"}
-            onClick={source.available ? onFolder : undefined}
-            disabled={!source.available}
-            autoFocus={source.available}
-          >
-            <span className="source-top">
-              <span className="source-icon">
-                <SourceGlyph icon={source.icon} />
-              </span>
-              <span className={source.available ? "source-badge on" : "source-badge"}>
-                {source.available ? "사용 가능" : "준비 중"}
-              </span>
-            </span>
-            <strong>{source.name}</strong>
-            <span className="source-desc">{source.description}</span>
-          </button>
-        </li>
-      ))}
-    </ul>
+    <div className="source-area">
+      <ul className="source-grid" aria-label="자료 출처">
+        {SOURCES.map((source) => {
+          const state = demo[source.name];
+          const badge = source.available
+            ? "사용 가능"
+            : state === "connected"
+              ? DEMO_CONNECTED
+              : state === "connecting"
+                ? DEMO_CONNECTING
+                : DEMO_BADGE;
+          const className = ["source", source.available ? "available" : "demo", state ?? ""].join(" ").trim();
+          return (
+            <li key={source.name}>
+              {/* 내 컴퓨터 폴더만 실제로 읽습니다. 나머지는 AutoRAG가 지원하는 연결을 예시로 보여 주는 단추이고,
+                  배지("예시 연결")를 숨기지 않아 화면 낭독기에도 그대로 읽힙니다. */}
+              <button
+                type="button"
+                className={className}
+                onClick={source.available ? onFolder : () => toggle(source)}
+                aria-pressed={source.available ? undefined : state === "connected"}
+                autoFocus={source.available}
+              >
+                <span className="source-top">
+                  <span className="source-icon">
+                    <SourceLogo icon={source.icon} />
+                  </span>
+                  <span className={source.available || state === "connected" ? "source-badge on" : "source-badge"}>
+                    {state === "connecting" && <span className="source-spinner" aria-hidden="true" />}
+                    {badge}
+                  </span>
+                </span>
+                <strong>{source.name}</strong>
+                <span className="source-desc">{source.description}</span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+
+      {connected.length > 0 && (
+        <section className="demo-panel" aria-label={DEMO_PANEL_TITLE} aria-live="polite">
+          <header className="demo-panel-head">
+            <strong>{DEMO_PANEL_TITLE}</strong>
+            <span className="demo-panel-note">{DEMO_PANEL_NOTE}</span>
+          </header>
+          <ul className="demo-list">
+            {connected.map((source) => (
+              <li key={source.name}>
+                <span className="demo-source">
+                  <span className="source-icon small">
+                    <SourceLogo icon={source.icon} />
+                  </span>
+                  <span>
+                    <strong>{source.name}</strong>
+                    <span className="demo-where">
+                      {source.demo!.where} · {source.demo!.found}
+                    </span>
+                  </span>
+                </span>
+                <ul className="demo-items">
+                  {source.demo!.items.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </div>
   );
 }
 
@@ -428,21 +503,4 @@ function uniqueConcepts(files: LibraryFile[]): string[] {
   const seen = new Set<string>();
   for (const file of files) for (const name of file.concepts) seen.add(name);
   return [...seen];
-}
-
-const GLYPHS: Record<Exclude<SourceIcon, "folder">, string> = {
-  cloud: "M7 18h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.2 9.1 4.5 4.5 0 0 0 7 18z",
-  chat: "M5 5h14v10H10l-4 4v-4H5z",
-  school: "M3 9l9-4 9 4-9 4zM7 11v4c0 1.5 2.2 3 5 3s5-1.5 5-3v-4",
-  note: "M7 3h10v18H7zM10 8h4M10 12h4M10 16h2",
-  phone: "M8 3h8v18H8zM11 18h2",
-};
-
-function SourceGlyph({ icon }: { icon: SourceIcon }) {
-  if (icon === "folder") return <Icon name="folder" size={18} />;
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d={GLYPHS[icon]} />
-    </svg>
-  );
 }

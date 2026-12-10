@@ -10,24 +10,112 @@ export const BEGIN = "좋아요, 시작할게요";
 
 export const ASK_SOURCE = "먼저 공부할 자료가 어디 있는지 알려 줄래요? 정리되어 있지 않아도 괜찮아요.";
 
-export type SourceIcon = "folder" | "cloud" | "chat" | "school" | "note" | "phone";
+export type SourceIcon =
+  | "folder"
+  | "google-drive"
+  | "onedrive"
+  | "icloud"
+  | "kakaotalk"
+  | "gmail"
+  | "notion"
+  | "obsidian"
+  | "discord";
+
+// 시연용 예시 연결: 누르면 이 화면 안에서만 연결된 것처럼 보이고, 서버에는 아무것도 보내지 않습니다.
+// 튜터가 찾아보는 자료는 내 컴퓨터 폴더뿐입니다(docs/spec.md 10장).
+export interface DemoConnection {
+  // 연결한 곳 (예: "나와의 채팅")
+  where: string;
+  // 찾은 자료 수를 나타내는 말
+  found: string;
+  items: string[];
+}
 
 export interface Source {
   name: string;
   description: string;
-  // 지금 쓸 수 있는 것은 내 컴퓨터 폴더뿐입니다. 나머지는 "준비 중"으로 두고 누를 수 없습니다(spec 10장).
+  // 실제로 자료를 읽는 것은 내 컴퓨터 폴더 하나입니다.
   available: boolean;
   icon: SourceIcon;
+  // AutoRAG가 이 출처를 잇는 방법(docs/autorag.md "연결할 수 있는 출처")
+  via?: string;
+  demo?: DemoConnection;
 }
 
+// 출처는 AutoRAG(@autorag/librarian 2.14)가 실제로 지원하는 것만 둡니다.
 export const SOURCES: Source[] = [
   { name: "내 컴퓨터 폴더", description: "학교·학원 자료를 모아 둔 폴더 하나", available: true, icon: "folder" },
-  { name: "Google 드라이브", description: "드라이브 폴더 연결", available: false, icon: "cloud" },
-  { name: "카카오톡", description: "나에게 보낸 사진과 파일", available: false, icon: "chat" },
-  { name: "학교 클래스룸", description: "선생님이 올린 과제 자료", available: false, icon: "school" },
-  { name: "Notion", description: "정리해 둔 노트", available: false, icon: "note" },
-  { name: "휴대폰 사진", description: "찍어 둔 칠판과 프린트", available: false, icon: "phone" },
+  {
+    name: "Google 드라이브",
+    description: "동기화된 드라이브 폴더",
+    available: false,
+    icon: "google-drive",
+    via: "동기화 폴더",
+    demo: { where: "내 드라이브/수학", found: "파일 3개", items: ["수학Ⅱ 단원평가 대비.pdf", "미분 개념 정리.docx", "3월 모의고사 해설.pdf"] },
+  },
+  {
+    name: "OneDrive",
+    description: "학교 계정 OneDrive",
+    available: false,
+    icon: "onedrive",
+    via: "동기화 폴더",
+    demo: { where: "문서/학원 자료", found: "파일 2개", items: ["미분 심화 문제.hwp", "주간 테스트 2회.pdf"] },
+  },
+  {
+    name: "iCloud Drive",
+    description: "아이패드 필기 내보내기",
+    available: false,
+    icon: "icloud",
+    via: "동기화 폴더",
+    demo: { where: "필기 내보내기", found: "필기 2개", items: ["미분법 필기 11월.pdf", "함수의 극한 정리.pdf"] },
+  },
+  {
+    name: "카카오톡",
+    description: "나에게 보낸 사진과 파일",
+    available: false,
+    icon: "kakaotalk",
+    via: "대화 기록",
+    demo: { where: "나와의 채팅", found: "사진 2장, 파일 1개", items: ["칠판 사진 11월 18일.jpg", "프린트 3번 문제.jpg", "학원 숙제 안내.pdf"] },
+  },
+  {
+    name: "Gmail",
+    description: "선생님이 보낸 메일과 첨부",
+    available: false,
+    icon: "gmail",
+    via: "메일",
+    demo: { where: "받은편지함", found: "메일 2통, 첨부 2개", items: ["[수학] 주간 테스트 범위.pdf", "보충 수업 자료.pdf"] },
+  },
+  {
+    name: "Notion",
+    description: "정리해 둔 노트",
+    available: false,
+    icon: "notion",
+    via: "페이지",
+    demo: { where: "수학 오답노트", found: "페이지 4개", items: ["곱의 미분법 오답", "극한 계산 실수 모음", "도함수 정의 정리", "11월 시험 회고"] },
+  },
+  {
+    name: "Obsidian",
+    description: "내 노트 볼트",
+    available: false,
+    icon: "obsidian",
+    via: "노트 볼트",
+    demo: { where: "공부 볼트", found: "노트 3개", items: ["미분계수.md", "평균변화율과 순간변화율.md", "공식 모음.md"] },
+  },
+  {
+    name: "Discord",
+    description: "스터디 서버의 공유 자료",
+    available: false,
+    icon: "discord",
+    via: "대화 기록",
+    demo: { where: "수학 스터디 · #자료방", found: "파일 2개", items: ["친구가 올린 요약본.pdf", "기출 모음 링크 정리.txt"] },
+  },
 ];
+
+export const DEMO_BADGE = "예시 연결";
+export const DEMO_CONNECTING = "연결 중";
+export const DEMO_CONNECTED = "연결됨";
+export const DEMO_PANEL_TITLE = "연결한 곳에서 찾은 자료";
+export const DEMO_PANEL_NOTE = "시연용 예시예요. 튜터는 내 컴퓨터 폴더의 자료로만 공부해요.";
 
 export function connectLine(folder: string): string {
   return `"${folder}" 폴더를 연결할게요`;

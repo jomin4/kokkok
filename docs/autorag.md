@@ -179,6 +179,21 @@ PATH=$(echo "$PATH" | tr ':' '\n' | grep -vi cargo | paste -sd:) bun scripts/too
 | `methods` | 문자열 배열 | 검색 방식 고르기 |
 | `strict` | 참/거짓 | 색인이 오래됐으면 답하지 않고 실패 |
 
+## 연결할 수 있는 출처
+
+kokkok은 폴더 하나만 씁니다. 시작 단계의 "예시 연결" 카드는 아래에서 AutoRAG가 실제로 지원하는 것만 골랐습니다. 설치된 `@autorag/librarian` 2.14.2의 `skills/autorag-setup/SKILL.md`, `dist/datasource/skills/`, 공식 문서 `docs/datasources/overview.md`·`docs/indexing/cloud-folders.md`에서 확인했습니다.
+
+| 분류 | 출처 | 잇는 방법 |
+|---|---|---|
+| 클라우드 드라이브 | Google 드라이브, OneDrive, iCloud Drive, Dropbox | 전용 연결이 아니라 각 앱의 동기화 폴더를 검색 폴더로 더함. Google 문서·스프레드시트·슬라이드는 바로가기 파일만 있어 내용을 못 읽음 |
+| 메신저 | 카카오톡(`kakao`) | `lazykatok`의 대화 기록. macOS 전용 |
+| 메신저 | Slack, Discord, 텔레그램, WhatsApp, Lark | `slacrawl`, `discrawl`, `telecrawl`, `wacrawl`, `lark-cli` |
+| 메일 | Gmail, IMAP, `.eml`/`.mbox` | `mailcrawl`(따로 설치) |
+| 노트 | Notion, Obsidian | `notcrawl` / 볼트 경로 |
+| 그 밖 | GitHub 이슈·PR, Gist, RSS, 브라우저 기록(Hister), 코딩 에이전트 대화(`wombat`) | API 토큰 또는 전용 도구 |
+
+폴더에서 읽는 형식은 PDF, HWP/HWPX, DOCX, PPTX, XLS/XLSX, CSV, EML, MD, TXT이고, PNG/JPG와 스캔 PDF는 OCR을 켜야 읽습니다. MCP `tools/list`가 돌려주는 도구는 `autorag.search`, `autorag.search.files`, `autorag.evidence`, `autorag.convert`, `autorag.convert.formats`, `autorag.duplicates`, `autorag.datasources.list`, `autorag.datasources.get`, `autorag.status`, `autorag.refresh`, `autorag.report`입니다.
+
 ## 검색: 보낸 것과 돌아온 것
 
 ```json
