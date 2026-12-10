@@ -118,7 +118,7 @@
 
 ### T6-graph 지식 그래프 (서브에이전트 3)
 
-- `graph-layout.ts`, `pages/GraphPage.tsx` (`docs/screens/04-graph.png`, `prototype/graph.gif`)
+- `graph-board.ts`, `pages/GraphPage.tsx` (`docs/screens/04-graph.png`, `prototype/graph.gif`)
 - 테스트: 화면 로직 묶음의 그래프 배치 항목
 - 완료 기준: 수준별 개수, 범례, 실선·점선, 노드를 누르면 오른쪽에 "내 설명 · 내가 쓴 그대로"
 
