@@ -26,6 +26,7 @@ README 맨 위에는 펜 캐릭터(`docs/images/brand/pen-write.png`)와 글자 
 | `docs/images/03-architecture.png` | 5. 시스템 구조 | 배우기 모듈 옆의 튜터 (작게) | 세 모듈은 서로 부르지 않고 workspace 파일로만 이어집니다. |
 | `docs/images/04-rule-check.png` | 6. 답을 주지 않게 만드는 방법 | 튜터 응답을 들고 관문 여섯 개와 답 판정을 통과 | 모든 응답은 코드 검사를 통과해야 학생에게 갑니다. |
 | `docs/images/05-build-process.png` | 7. 개발 방식 | 완성된 앱 창에서 튀어나옴 | 팀이 준비한 문서와 하네스로, 당일 Claude Code가 만들었습니다. |
+| `docs/images/06-contest-day.png` | 7. 개발 방식 · 대회 당일 | 커밋 사다리 꼭대기에서 완성을 콕콕 | 작업 하나가 커밋 하나, 검사를 통과할 때만 쌓았습니다. |
 
 "그림 아래 한국어 한 줄"은 `/fill-readme`가 그림을 넣을 때 `<sub>`로 붙입니다.
 
@@ -152,6 +153,27 @@ Left part, labeled "Before the contest: team prep": three small desks side by si
 A dotted vertical line labeled "13:20 contest day" separates the two parts.
 Right part, labeled "Contest day: Claude Code builds": the toolbox opens into one blue rounded terminal window labeled "Claude Code" reading a numbered checklist "T0 ... T9". From the terminal, three thin lines fan out to three smaller teal terminal windows labeled "collect", "tutor", "graph", each inside its own separate folder box, caption "3 subagents in parallel". The lines rejoin, and a column of small commit dots climbs upward like a ladder to "18:00", label "One task = one commit", with a small teal check badge "Tests pass".
 At the top of the ladder, the kokkok mascot pops out of a finished app window, tapping happily.
+
+Labels in English, short, clean sans-serif, perfectly legible. No logos other than the mascot, no brand marks, no emoji. Landscape 3:2 (1536x1024).
+```
+
+### 06-contest-day.png
+
+README 7절 "대회 당일: Claude Code로 구현"의 글(작업 T0~T9, 작업마다 정해진 순서, 서브에이전트 셋, 작업 하나가 커밋 하나, 당일 시각과 숫자)을 한 장으로 보여 줍니다. 숫자는 README의 개발 방식 표와 같아야 합니다.
+
+```
+Soft 3D illustration for a product README, clean toy-like render that matches the attached mascot exactly: smooth matte-glossy plastic look, rounded shapes, gentle soft shadows, plain white background with light warm-gray floor and panels (#F7F7F5), airy layout with generous empty space. Accent colors: the mascot's yellow and cobalt blue, plus teal (#2A9D99) and orange (#DD5B00); text in black. No photorealism, no realistic people (students are simple faceless rounded figures).
+
+Mascot (use the attached image as the exact reference, do not redesign it): kokkok, a yellow hexagonal mechanical pen with a blue cap, a blue clip, a silver tip and two black oval eyes with white highlights, no mouth, no arms. When it taps, two or three small blue tap marks appear near the tip.
+
+Scene: "Contest day" as one clean horizontal timeline, read left to right, in three bands.
+
+Top band, a thin timeline bar with four small markers: "12:25 Prep docs", "12:42 First code", "13:20 Contest starts", "18:00 Submit".
+
+Middle band, left: a blue rounded terminal window labeled "Claude Code (main session)" showing a checklist "T0 ... T9" and one highlighted command chip "/task T3". From it, a loop of five small rounded steps in a circle, each a simple icon with a label: "Read docs", "Tests first", "Build", "bun run check", "Self-review", then an arrow out to "Commit + push". A small orange gate sits on the arrow before "Commit + push", labeled "Only if check passes".
+Middle band, center: from the main terminal, three thin lines fan out to three smaller teal terminal windows, each inside its own separate folder box, labeled "collect", "tutor", "graph", caption "3 subagents in parallel". The three folder boxes do not touch each other and have no arrows between them. A small lock icon on the main terminal labeled "Shared files + commits: main session only".
+
+Right band: a ladder of commit dots climbing upward, each dot a small blue circle, caption "One task = one commit". Two teal stat badges beside the ladder: "T0-T9 done" and "422 tests pass". At the top of the ladder, the kokkok mascot taps a finished app window, with blue tap marks.
 
 Labels in English, short, clean sans-serif, perfectly legible. No logos other than the mascot, no brand marks, no emoji. Landscape 3:2 (1536x1024).
 ```
