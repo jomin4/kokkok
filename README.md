@@ -267,7 +267,7 @@ kokkok은 학생이 학교와 학원에서 받은 자료를 한 폴더에 모으
 |---|---|
 | 기획·구현 명세, 구조 설계, 공통 형식 | `docs/spec.md`, `docs/architecture.md`, `docs/contracts.md`, `docs/modules/` |
 | 화면 와이어프레임, 디자인 값, 화면 문장, 펜 캐릭터 | `docs/wireframes.md`, `docs/screens/`, `docs/ui-copy.md`, `docs/images/brand/` |
-| 튜터 지시문 초안, README 설명 그림(ChatGPT 생성)과 프롬프트 | `docs/prompts/`, `docs/images/0*.png`, `docs/image-prompts.md` |
+| 튜터 지시문 초안, README 설명 그림(ChatGPT 생성)과 프롬프트 | `src/tutor/prompts/`(초안은 `docs/prompts/`에서 옮김), `docs/images/0*.png`, `docs/image-prompts.md` |
 | AutoRAG Lite 실측, 사전 검증에서 겪은 함정, 동작 확인 목록 | `docs/autorag.md`, `docs/pitfalls.md`, `docs/test-checklist.md` |
 | 시험용 자료 | `samples/` |
 | Claude Code 하네스: 에이전트 규칙, 작업 명령, 권한 설정 | `AGENTS.md`, `.claude/` |

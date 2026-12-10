@@ -8,7 +8,7 @@
 
 | 파일 | 담는 것 | 만드는 작업 |
 |---|---|---|
-| `types.ts` | 아래 2~4절의 형식 (manifest, 세션, 튜터 응답) | T1 |
+| `types.ts` | 아래 2~4절의 형식 (manifest, 세션, 튜터 응답)과 8절의 `SearchHit`·`TutorHit` (Qwen 입력에 쓰여 T1에 둠) | T1 |
 | `config.ts` | 5절의 설정 객체와 `loadConfig(env)` | T1 |
 | `trace.ts` | 6절의 처리 기록 | T1 |
 | `qwen.ts` | 7절의 Qwen 인터페이스와 `createQwen(config)` | T1 |

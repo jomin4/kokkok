@@ -9,7 +9,7 @@
 | `학교자료/수학/미분법 프린트 1 해설.pdf` | 해설 자료 | 해설은 튜터만 보는지 확인 |
 | `학교자료/수학/수업 메모.txt` | 학생 메모 | 글자 자료 |
 | `학교자료/수학/기출 풀이 영상.mp4` | 지원하지 않는 파일 | "아직 읽지 못함" 표시 |
-| `fake-ocr/*.md` | 가짜 OCR이 돌려줄 글 | `src/shared/fake-data/ocr/`로 옮겨 씀 (T1) |
+| `src/shared/fake-data/ocr/*.md` | 가짜 OCR이 돌려줄 글 | T1에서 `samples/fake-ocr/`로부터 옮김 |
 | `src/` | 위 자료의 원본 | 참고용 |
 
 - `.env`의 `STUDENT_FOLDER=./samples/학교자료`가 처음 연결하는 학생 폴더입니다.

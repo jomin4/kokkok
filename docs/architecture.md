@@ -78,7 +78,7 @@ Qwen이 맡는 일은 `Qwen` 인터페이스의 다섯 가지뿐입니다. 앱�
 - 진짜 `revealsAnswer`는 `src/tutor/prompts/answer-check.md`를 지시문으로 `QWEN_TUTOR_MODEL`에 `{"revealsAnswer": true|false}`를 받습니다. 보내고 받는 것은 `docs/modules/tutor.md`의 "답 판정 호출"에 있습니다.
 - 모든 호출은 `openaiChat`이 만드는 `chat` 함수 하나로 나갑니다. 테스트는 가짜 `chat`을 넘기거나 `fetch`를 대신해 실제 API를 부르지 않습니다.
 - 진짜 `tutorReply`가 보내고 받는 것은 `docs/modules/tutor.md`의 "진짜 튜터 호출"에 있습니다.
-- `bun scripts/tools/qwen-check.ts`는 설정된 모델로 연결 확인 문장을 한 번 보냅니다. 응답 본문은 명령을 실행한 로컬 콘솔에 표시합니다. 처리 기록의 `qwen-check` 항목에는 응답 모델과 글자 수를 남깁니다. 호출이 실패하면 외부 응답 본문 대신 HTTP 상태 또는 연결 오류를 기록합니다.
+- `bun scripts/tools/qwen-check.ts`는 설정된 모델로 연결 확인 문장을 한 번 보냅니다. 응답 본문은 명령을 실행한 로컬 콘솔에 표시합니다. 처리 기록의 `qwen-check` 항목(scope `tutor`)에는 응답 모델과 글자 수를 남깁니다. `QWEN_MODE`와 관계없이 `.env`의 키로 부르므로, 키를 받은 직후 `fake`인 채로 연결만 확인할 수 있습니다. 호출이 실패하면 외부 응답 본문 대신 HTTP 상태 또는 연결 오류를 기록합니다.
 - 싱가포르 워크스페이스에서 연결을 확인한 예입니다. 요청은 `POST /compatible-mode/v1/chat/completions`에 보냈습니다. [Model Studio 요청 형식](https://www.alibabacloud.com/help/en/model-studio/compatibility-of-openai-with-dashscope)
 
 ```json
