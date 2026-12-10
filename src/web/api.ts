@@ -57,7 +57,6 @@ export interface SessionSummary {
   concept: string | null;
   step: number;
   startedAt: string;
-  finishedAt: string | null;
 }
 
 export interface SessionView extends Session {
@@ -75,6 +74,8 @@ export interface GraphNode {
   name: string;
   level: Level;
   updated: string | null;
+  // 노드 이름 아래 한 줄 정리. 공부하기 전(자료만 있음)에는 null
+  summary: string | null;
   // 실선: 기록할 때 정해진 이어진 개념
   related: string[];
   // 옅은 점선: 수집함에서 같은 자료에 함께 나온 개념
@@ -90,6 +91,7 @@ export interface NodeDetail {
   name: string;
   level: Level;
   updated: string | null;
+  summary: string | null;
   sessions: string[];
   firstThought: string | null;
   // 학생이 쓴 그대로
@@ -98,6 +100,8 @@ export interface NodeDetail {
   // "경로 · 위치"
   sources: string[];
   related: string[];
+  // 이전 기록(새것부터). 다시 공부해도 앞의 설명은 지우지 않습니다.
+  history: { date: string; sessionId: string; explanation: string | null }[];
 }
 
 export interface TraceLine {
