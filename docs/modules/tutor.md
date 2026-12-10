@@ -7,7 +7,15 @@
 | `steps.ts` | 상태 흐름. 튜터 응답 하나를 세션에 반영합니다. 파일도 LLM도 모르는 순수 함수입니다 |
 | `session.ts` | 세션 만들기, 턴 처리, 세션 파일 읽고 쓰기 |
 | `rules.ts` | 규칙 검사. 해설 자료에 "튜터만 봄" 표시 붙이기, 응답의 길이와 질문 수 검사, 근거 번호 확인 |
+| `shared/tutor-prompt.ts` | 진짜 튜터와 답 판정에 보낼 요청 만들기(`buildTutorRequest`, `buildAnswerCheckRequest`), 돌아온 JSON 검사(`parseTutorReply`, `parseAnswerCheck`). `qwen-real.ts`가 씁니다 |
 | `prompts/` | 진짜 튜터의 지시문. 공통 지시문 `common.md`와 활동별 `step-1.md` ~ `step-5.md` |
+
+서버가 부르는 것(`session.ts`): `createSession(deps, topic)`, `takeTurn(deps, id, text)`, `readSession`, `listSessions`. 오류는 `TutorError`(`code`: `empty` 400, `not_found` 404, `finished` 409, `broken` 500)이고 메시지는 학생에게 보일 문장입니다. 세션 번호는 Qwen을 부르기 전에 메모리에 잡아 둡니다(#60). 같은 세션의 409 잠금은 서버(`app.ts`)가 합니다.
+
+- 5단계를 마치면 고정 문장의 맺음 턴(`CLOSING_SAY`, `CLOSING_QUESTION`)을 붙입니다. 검색하지 않는 단계라 근거 표시가 붙지 않습니다.
+- 처리 기록(`tutor`)의 줄: `search`, `tutor-reply`, `rule-check`, `answer-check`, `session-write`. 진짜 Qwen 호출 자체는 `qwen-real.ts`가 기록하지 않습니다. 보낸 요청에 해설 자료가 들어 있어서, 검사를 마친 뒤 `session.ts`가 남길 수 있는 것만 남깁니다.
+- 튜터 턴의 `evidenceIds`에서 해설 자료 번호는 뺍니다(튜터 규칙 6).
+- 아직 하지 못한 것: 답 판정에 학생이 앞 단계에서 쓴 답을 함께 넣기(#67). `AnswerCheckInput`에 칸을 더해야 해서 공통 형식 변경으로 따로 합니다.
 
 ## 누가 무엇을 정하나
 
